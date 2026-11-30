@@ -160,3 +160,38 @@ header .saludo:hover { color: var(--color-primario); }
 .ultimos-visitados img { width: 100%; height: 6rem; object-fit: cover; border-radius: 0.25rem; }
 .ultimos-visitados .titulo { font-weight: 600; }
 .ultimos-visitados .precio { color: var(--color-primario); font-weight: 700; }
+
+/* ---------- Práctica 9 ---------- */
+
+/* Galería de "Ver fotos" */
+.galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--espacio);
+    margin: var(--espacio) 0;
+    padding: 0;
+    list-style: none;
+}
+.galeria figure { margin: 0; }
+.galeria img { width: 100%; height: auto; border-radius: var(--radio); }
+.galeria figcaption { margin-top: 0.3rem; font-weight: 600; }
+
+/* Resumen de un anuncio (Ver fotos, Mensajes) y perfil de usuario */
+.resumen-anuncio, .perfil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio);
+    align-items: center;
+}
+.resumen-anuncio p, .perfil p { margin: 0.2rem 0; }
+.resumen-anuncio img { border-radius: var(--radio); }
+.perfil img { border-radius: 50%; object-fit: cover; }
+.resumen-anuncio i, .perfil i, .galeria + p i { margin-right: 0.4rem; }
+
+/* Listado simplificado de anuncios del perfil */
+.lista-simple { padding-left: 1.2rem; }
+.lista-simple li { margin: 0.4rem 0; }
+
+/* Estilo actual en "Configurar" */
+tr.seleccionado th, tr.seleccionado td { font-weight: 700; }
+tr.seleccionado i { margin-right: 0.3rem; }

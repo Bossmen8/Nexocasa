@@ -2,6 +2,8 @@
 /*
  * "Crear anuncio" (parte privada): formulario con los datos necesarios para crear un anuncio.
  * La página de respuesta se hará en una práctica posterior (de momento el formulario va a error-404.php).
+ * Práctica 9: el tipo de anuncio, el tipo de vivienda y el país salen de la base de datos
+ * (mismos campos que el formulario de búsqueda, en includes/listas.php).
  */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
@@ -14,23 +16,15 @@ require_once 'includes/inicio.php';
 <h1>Crear un anuncio nuevo</h1>
 <p>Los campos marcados con un asterisco (*) son obligatorios.</p>
 <form class="conBorde" action="error-404.php" method="post">
-<fieldset>
-<legend>Tipo de anuncio *</legend>
-<?= radios('tipo-anuncio', TIPOS_ANUNCIO) ?>
-</fieldset>
-<p>
-<label for="tipo-vivienda">Tipo de vivienda *</label><br>
-<select id="tipo-vivienda" name="tipo-vivienda" required>
-<?= opciones(TIPOS_VIVIENDA, '', '(Elige un tipo)') ?>
-</select>
-</p>
+<?= campoTipoAnuncio('', true) ?>
+<?= campoTipoVivienda('', true) ?>
 <p>
 <label for="titulo-anuncio">Título *</label><br>
 <input type="text" id="titulo-anuncio" name="titulo" maxlength="100" required>
 </p>
 <p>
 <label for="precio">Precio (€) *</label><br>
-<input type="number" id="precio" name="precio" min="0" step="1" required>
+<input type="number" id="precio" name="precio" min="0" step="0.01" required>
 </p>
 <p>
 <label for="texto">Texto del anuncio *</label><br>
@@ -42,9 +36,7 @@ require_once 'includes/inicio.php';
 </p>
 <p>
 <label for="pais">País *</label><br>
-<select id="pais" name="pais" required>
-<?= opciones(PAISES, 'espana') ?>
-</select>
+<?= selectPais('pais', 'pais', idPaisPorDefecto(), null, true) ?>
 </p>
 <fieldset>
 <legend>Características</legend>

@@ -5,6 +5,8 @@
  *   - Número de páginas y de fotos: valores FICTICIOS (todavía no hay base de datos de anuncios).
  *   - Color y resolución: los que ha elegido el usuario.
  *   - Coste total = coste de un folleto × número de copias.
+ * Práctica 9: el anuncio tiene que ser del usuario (se comprueba en la base de datos) y el país se
+ * valida con la tabla Paises. La solicitud todavía NO se guarda (INSERT en la próxima práctica).
  */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
@@ -35,8 +37,8 @@ $esColor = ($modo === 'color');
 $colorPortada = preg_match('/^#[0-9a-fA-F]{6}$/', $p('color-portada')) ? $p('color-portada') : '#000000';
 
 $anuncios = anunciosDelUsuario();
-$idAnuncio = (int) $p('anuncio');
-$anuncio = $anuncios[$idAnuncio] ?? null;
+$idAnuncio = filter_var($p('anuncio'), FILTER_VALIDATE_INT);
+$anuncio = $idAnuncio === false ? null : ($anuncios[$idAnuncio] ?? null);
 
 // ---------- Cálculo del coste ----------
 $costeUnitario = costeFolleto(PAGINAS_FICTICIAS, FOTOS_FICTICIAS, $esColor, $dpi);
@@ -49,7 +51,7 @@ $direccion = implode(', ', array_filter([
     $p('cp'),
     $p('localidad'),
     etiqueta(PROVINCIAS, $p('provincia'), ''),
-    etiqueta(PAISES, $p('pais-envio'), ''),
+    etiqueta(paises(), $p('pais-envio'), ''),
 ], fn($parte) => $parte !== ''));
 
 $datos = [

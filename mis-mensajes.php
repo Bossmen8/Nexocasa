@@ -1,7 +1,16 @@
 <?php
-/* Mis mensajes (parte privada). De momento muestra mensajes de ejemplo. */
+/*
+ * "Mis mensajes" (parte privada).
+ * Práctica 9: lista todos los mensajes del usuario leídos de la tabla Mensajes, agrupados en
+ * enviados (UsuOrigen = usuario) y recibidos (UsuDestino = usuario), con el número total de cada grupo.
+ */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
+require_once 'includes/mensajes.php';
+
+$enviados = mensajesEnviados(idUsuarioActual());
+$recibidos = mensajesRecibidos(idUsuarioActual());
+
 $titulo = 'Mis mensajes';
 $zona = 'privada';
 require_once 'includes/cabecera.php';
@@ -9,50 +18,16 @@ require_once 'includes/inicio.php';
 ?>
 <main id="contenido">
 <h1>Mis mensajes</h1>
+<p>Has enviado <strong><?= count($enviados) ?></strong> mensaje<?= count($enviados) === 1 ? '' : 's' ?> y has recibido <strong><?= count($recibidos) ?></strong>.</p>
 
-<table>
-<caption>Mensajes enviados</caption>
-<tr>
-<th scope="col">Tipo</th>
-<th scope="col">Texto</th>
-<th scope="col">Fecha</th>
-<th scope="col">Usuario</th>
-</tr>
-<tr>
-<td>Más información</td>
-<td>¿Sigue disponible el piso?</td>
-<td>2026-09-25</td>
-<td>jgarcia10</td>
-</tr>
-<tr>
-<td>Solicitar una cita</td>
-<td>Me gustaría visitarlo este sábado por la mañana.</td>
-<td>2026-09-22</td>
-<td>amartinez</td>
-</tr>
-</table>
+<section>
+<h2>Mensajes enviados</h2>
+<?php tablaMensajes($enviados, 'Mensajes enviados', 'destino'); ?>
+</section>
 
-<table>
-<caption>Mensajes recibidos</caption>
-<tr>
-<th scope="col">Tipo</th>
-<th scope="col">Texto</th>
-<th scope="col">Fecha</th>
-<th scope="col">Usuario</th>
-</tr>
-<tr>
-<td>Comunicar una oferta</td>
-<td>Le ofrezco 330.000 € por el chalet.</td>
-<td>2026-09-24</td>
-<td>lrodriguez</td>
-</tr>
-<tr>
-<td>Más información</td>
-<td>¿Cuántos metros cuadrados tiene la terraza?</td>
-<td>2026-09-21</td>
-<td>cperez</td>
-</tr>
-</table>
-
+<section>
+<h2>Mensajes recibidos</h2>
+<?php tablaMensajes($recibidos, 'Mensajes recibidos', 'origen'); ?>
+</section>
 </main>
 <?php require_once 'includes/pie.php'; ?>

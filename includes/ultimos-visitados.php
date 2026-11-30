@@ -1,14 +1,7 @@
 <?php
 /*
  * PRÁCTICA 8 - Panel "Últimos anuncios visitados" (con una COOKIE que dura 1 semana).
- *
- * - La cookie solo guarda los identificadores de los anuncios, separados por comas y del más antiguo
- *   al más reciente (por ejemplo "3,1,5"). Los datos que se muestran (foto, título, ciudad, país y
- *   precio) se buscan en el servidor: así no se puede inyectar contenido manipulando la cookie.
- * - registrarVisita() se llama desde detalle-anuncio.php ANTES de generar la salida.
- * - panelUltimosVisitados() se llama desde pie.php en todas las páginas de la parte pública
- *   (también las restringidas), para cualquier usuario, aunque no esté autenticado.
- * - salir.php borra la cookie (cerrarSesion() en includes/sesion.php).
+ * Práctica 9: los datos de cada anuncio se leen de la base de datos a partir de los ids de la cookie.
  */
 require_once __DIR__ . '/anuncios.php';
 
@@ -46,32 +39,28 @@ function registrarVisita(int $id): void
 /** Pinta el panel con los últimos anuncios visitados en el orden en que se visitaron. */
 function panelUltimosVisitados(): void
 {
-    $anuncios = todosLosAnuncios();
-    $lista = [];
-    foreach (idsUltimosVisitados() as $id) {
-        if (isset($anuncios[$id])) {
-            $lista[] = $anuncios[$id];
-        }
-    }
+    $lista = anunciosPorIds(idsUltimosVisitados());   // los que ya no existen se omiten
     ?>
-<aside class="ultimos-visitados" aria-labelledby="titulo-ultimos">
-<h2 id="titulo-ultimos"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Últimos anuncios visitados</h2>
-<?php if (!$lista): ?>
-<p>Todavía no has visitado ningún anuncio.</p>
-<?php else: ?>
-<ol>
-<?php foreach ($lista as $a): ?>
-<li>
-<a href="detalle-anuncio.php?id=<?= (int) $a['id'] ?>">
-<img src="<?= e($a['foto']) ?>" alt="" width="80">
-<span class="titulo"><?= e($a['titulo']) ?></span>
-<span><?= e($a['ciudad']) ?>, <?= e(etiqueta(PAISES, $a['pais'])) ?></span>
-<span class="precio"><?= formatearPrecio($a['precio']) ?><?= $a['tipoAnuncio'] === 'alquiler' ? ' al mes' : '' ?></span>
-</a>
-</li>
-<?php endforeach; ?>
-</ol>
-<?php endif; ?>
-</aside>
-<?php
+    <aside class="ultimos-visitados" aria-labelledby="titulo-ultimos">
+        <h2 id="titulo-ultimos"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Últimos anuncios visitados
+        </h2>
+        <?php if (!$lista): ?>
+            <p>Todavía no has visitado ningún anuncio.</p>
+        <?php else: ?>
+            <ol>
+                <?php foreach ($lista as $a): ?>
+                    <li>
+                        <a href="detalle-anuncio.php?id=<?= (int) $a['id'] ?>">
+                            <img src="<?= e($a['foto']) ?>" alt="" width="80">
+                            <span class="titulo"><?= e($a['titulo']) ?></span>
+                            <span><?= e($a['ciudad']) ?>, <?= e($a['pais']) ?></span>
+                            <span
+                                class="precio"><?= e(precioAnuncio($a)) ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
+    </aside>
+    <?php
 }

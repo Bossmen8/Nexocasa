@@ -77,16 +77,39 @@ function formatearEuros(float $euros): string
     return number_format($euros, 2, ',', '.') . ' €';
 }
 
-/** Convierte una fecha 'aaaa-mm-dd' en '20 de septiembre de 2026'. */
+/**
+ * Convierte una fecha 'aaaa-mm-dd' en '20 de septiembre de 2026'.
+ * Práctica 9: también acepta las marcas de tiempo de MySQL ('aaaa-mm-dd hh:mm:ss').
+ */
 function formatearFecha(string $fecha): string
 {
-    $meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-              'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    $fecha = substr($fecha, 0, 10);
+    $meses = [
+        'enero',
+        'febrero',
+        'marzo',
+        'abril',
+        'mayo',
+        'junio',
+        'julio',
+        'agosto',
+        'septiembre',
+        'octubre',
+        'noviembre',
+        'diciembre'
+    ];
     $partes = explode('-', $fecha);
     if (count($partes) !== 3 || !checkdate((int) $partes[1], (int) $partes[2], (int) $partes[0])) {
         return $fecha;
     }
     return (int) $partes[2] . ' de ' . $meses[(int) $partes[1] - 1] . ' de ' . $partes[0];
+}
+
+/** Convierte una marca de tiempo de MySQL en '20/09/2026 10:15'. */
+function formatearFechaHora(string $marca): string
+{
+    $t = strtotime($marca);
+    return $t === false ? $marca : date('d/m/Y H:i', $t);
 }
 
 /** Devuelve la etiqueta de un valor de una lista (por ejemplo 'espana' → 'España'). */
@@ -125,7 +148,7 @@ function radios(string $nombre, array $lista, string $marcado = ''): string
     foreach ($lista as $valor => $texto) {
         $marca = ((string) $valor === $marcado) ? ' checked' : '';
         $html .= '<label><input type="radio" name="' . e($nombre) . '" value="' . e($valor) . '"'
-               . $marca . '> ' . e($texto) . "</label>\n";
+            . $marca . '> ' . e($texto) . "</label>\n";
     }
     return $html;
 }
@@ -150,6 +173,10 @@ function mostrarErrores(array $errores, string $titulo = 'Hay errores en el form
     echo "</ul>\n</div>\n";
 }
 
+// ---------- Base de datos (práctica 9) ----------
+// Configuración (config/config.ini), conexión mysqli y funciones para hacer consultas preparadas.
+require_once __DIR__ . '/bd.php';
+
 // ---------- Sesión (práctica 8) ----------
-// Se carga al final porque usa redirigir(). Inicia la sesión en todas las páginas.
+// Se carga al final porque usa redirigir() y la base de datos. Inicia la sesión en todas las páginas.
 require_once __DIR__ . '/sesion.php';

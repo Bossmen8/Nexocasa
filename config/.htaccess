@@ -1,0 +1,2 @@
+# Ningún fichero de config/ se puede abrir desde el navegador (contiene la contraseña de la BD)
+Require all denied

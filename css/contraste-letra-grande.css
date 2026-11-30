@@ -1,0 +1,4 @@
+@charset "UTF-8";
+/* Estilo "Alto contraste y letra grande": combina las dos hojas alternativas */
+@import url("contraste.css");
+@import url("letra-grande.css");
