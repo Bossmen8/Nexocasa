@@ -41,7 +41,7 @@ function opcionesCookie(int $caduca): array
     return [
         'expires' => $caduca,
         'path' => rutaCookies(),
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // solo HTTPS si la web va por HTTPS
+        'secure' => protocolo() === 'https',   // solo HTTPS si la web va por HTTPS
         'httponly' => true,      // JavaScript no puede leer la cookie (document.cookie)
         'samesite' => 'Lax',     // no se envía en peticiones POST desde otros sitios
     ];
