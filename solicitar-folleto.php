@@ -4,6 +4,8 @@
  * posibles costes: una calculada con PHP (nueva en la práctica 7) y la de la práctica 6 hecha con
  * JavaScript, para comprobar que ambas dan los mismos importes.
  * El formulario envía los datos por POST a respuesta-solicitar-folleto.php.
+ * Práctica 9: la lista de anuncios son TODOS los anuncios del usuario leídos de la base de datos
+ * y la lista de países sale de la tabla Paises.
  */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
@@ -14,7 +16,8 @@ require_once 'includes/inicio.php';
 require_once 'includes/anuncios.php';
 require_once 'includes/tarifas.php';
 $scripts = ['js/folleto.js'];   // tabla de costes con JavaScript (práctica 6)
-$idAnuncio = obtenerAnuncio(leerId('anuncio'))['id'] ?? '';
+$idAnuncio = anuncioDelUsuario(leerId('anuncio'))['id'] ?? '';
+$misAnuncios = opcionesAnuncios();
 ?>
 <main id="contenido" class="columnas">
 <h1>Solicitud de impresión de folleto publicitario</h1>
@@ -71,9 +74,7 @@ que prefieras.
 </p>
 <p>
 <label for="pais-envio">País</label>
-<select id="pais-envio" name="pais-envio" required>
-<?= opciones(PAISES, 'espana') ?>
-</select>
+<?= selectPais('pais-envio', 'pais-envio', idPaisPorDefecto(), null, true) ?>
 </p>
 </fieldset>
 <p>
@@ -100,9 +101,15 @@ que prefieras.
 </p>
 <p>
 <label for="anuncio">Anuncio *</label><br>
+<?php if ($misAnuncios): ?>
 <select id="anuncio" name="anuncio" required>
-<?= opciones(opcionesAnuncios(), (string) $idAnuncio) ?>
+<?= opciones($misAnuncios, (string) $idAnuncio) ?>
 </select>
+<small class="ayuda">Tienes <?= count($misAnuncios) ?> anuncio<?= count($misAnuncios) === 1 ? '' : 's' ?>.</small>
+<?php else: ?>
+<select id="anuncio" name="anuncio" required disabled><option value="">(No tienes ningún anuncio)</option></select>
+<small class="ayuda">Primero tienes que <a href="crear-anuncio.php">crear un anuncio</a>.</small>
+<?php endif; ?>
 </p>
 <p>
 <label for="fecha-recepcion">Fecha de recepción</label><br>

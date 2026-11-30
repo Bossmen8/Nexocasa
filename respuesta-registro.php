@@ -5,9 +5,10 @@
  *   (sin contraseñas) ya NO viajan en la URL: se guardan como FLASHDATA en la sesión
  *   ($_SESSION['flash']['registro']) y registro.php los lee una sola vez.
  * - Si todo es correcto: muestra los datos recibidos (la foto todavía no se sube ni se muestra).
+ * Práctica 9: el país se valida con la tabla Paises y se comprueba que el usuario no exista ya.
+ * Todavía NO se guarda en la base de datos (el INSERT se hará en la próxima práctica).
  */
 require_once 'includes/funciones.php';
-require_once 'includes/listas.php';
 require_once 'includes/registro-validacion.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -31,7 +32,7 @@ $datos = [
     'Sexo'                => etiqueta(SEXOS, leer($_POST, 'sexo')),
     'Fecha de nacimiento' => leer($_POST, 'fecha-nacimiento'),
     'Ciudad de residencia'=> leer($_POST, 'ciudad'),
-    'País de residencia'  => etiqueta(PAISES, leer($_POST, 'pais')),
+    'País de residencia'  => etiqueta(paises(), leer($_POST, 'pais')),
 ];
 
 $titulo = 'Registro completado';

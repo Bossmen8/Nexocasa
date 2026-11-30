@@ -1,5 +1,8 @@
 <?php
-/* Página principal (parte pública): búsqueda rápida, acceso de usuarios registrados y últimos anuncios. */
+/*
+ * Página principal (parte pública): búsqueda rápida, acceso de usuarios registrados y últimos anuncios.
+ * Práctica 9: los últimos cinco anuncios se leen de la base de datos (ordenados por Anuncios.FRegistro).
+ */
 $titulo = 'Inicio';
 require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
@@ -12,7 +15,7 @@ $scriptsValidacion = ['js/validaciones.js', 'js/interfaz.js', 'js/login.js'];
 <?php require 'includes/acceso.php'; ?>
 <section>
 <h2>Últimos anuncios publicados</h2>
-<?php listaAnuncios(require 'datos/ultimos-anuncios.php', 'detalle-anuncio.php', 'h3'); ?>
+<?php listaAnuncios(ultimosAnuncios((int) opcionSitio('UltimosAnuncios', 5)), 'detalle-anuncio.php', 'h3'); ?>
 </section>
 </main>
 <?php require_once 'includes/pie.php'; ?>

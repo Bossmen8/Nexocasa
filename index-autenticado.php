@@ -1,5 +1,8 @@
 <?php
-/* Página principal de la parte privada: igual que la pública pero sin el formulario de acceso. */
+/*
+ * Página principal de la parte privada: igual que la pública pero sin el formulario de acceso.
+ * Práctica 9: los últimos cinco anuncios se leen de la base de datos.
+ */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
 $titulo = 'Inicio';
@@ -13,7 +16,7 @@ require_once 'includes/anuncios.php';
 <?php require 'includes/busqueda-rapida.php'; ?>
 <section>
 <h2>Últimos anuncios publicados</h2>
-<?php listaAnuncios(require 'datos/ultimos-anuncios.php', 'detalle-anuncio.php', 'h3'); ?>
+<?php listaAnuncios(ultimosAnuncios((int) opcionSitio('UltimosAnuncios', 5)), 'detalle-anuncio.php', 'h3'); ?>
 </section>
 </main>
 <?php require_once 'includes/pie.php'; ?>

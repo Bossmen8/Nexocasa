@@ -1,9 +1,6 @@
 <?php
 /*
  * PRÁCTICA 8 - Sesiones, cookies y flashdata.
- * Se incluye desde includes/funciones.php, así que TODAS las páginas inician (o reanudan) la sesión
- * antes de generar cualquier salida.
- *
  * Contenido:
  *   1. Configuración e inicio de la sesión (cookie de sesión segura).
  *   2. Opciones comunes de las cookies (HttpOnly: no accesibles desde JavaScript).
@@ -11,17 +8,20 @@
  *   4. Autenticación: iniciar sesión, usuario actual, proteger páginas, cerrar sesión.
  *   5. "Recordarme en este equipo" con un token aleatorio (la cookie NO guarda usuario ni contraseña).
  *   6. Saludo según la franja horaria y estilo CSS del usuario.
+ *
+ * PRÁCTICA 9: los usuarios y los estilos se leen de la base de datos (tablas Usuarios y Estilos).
+ * En la sesión se guarda también el identificador del usuario (IdUsuario).
  */
 
 date_default_timezone_set('Europe/Madrid');
 
 // Duraciones
 const DURACION_RECORDAR = 90 * 24 * 60 * 60;   // 90 días
-const DURACION_ULTIMOS  = 7 * 24 * 60 * 60;    // 1 semana
+const DURACION_ULTIMOS = 7 * 24 * 60 * 60;    // 1 semana
 
 // Nombres de las cookies
 const COOKIE_RECORDAR = 'nexocasa_recordar';
-const COOKIE_ULTIMOS  = 'nexocasa_ultimos';
+const COOKIE_ULTIMOS = 'nexocasa_ultimos';
 
 // Fichero (en el servidor) donde se guardan los tokens de "Recordarme"
 const FICHERO_TOKENS = __DIR__ . '/../datos/privado/tokens-recordar.json';
@@ -39,9 +39,9 @@ function rutaCookies(): string
 function opcionesCookie(int $caduca): array
 {
     return [
-        'expires'  => $caduca,
-        'path'     => rutaCookies(),
-        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // solo HTTPS si la web va por HTTPS
+        'expires' => $caduca,
+        'path' => rutaCookies(),
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // solo HTTPS si la web va por HTTPS
         'httponly' => true,      // JavaScript no puede leer la cookie (document.cookie)
         'samesite' => 'Lax',     // no se envía en peticiones POST desde otros sitios
     ];
@@ -94,36 +94,57 @@ function leerFlash(string $clave, $siNoExiste = null)
 
 // ---------- 4. Autenticación ----------
 
-/** Datos de los usuarios (datos/usuarios.php). */
-function usuariosRegistrados(): array
+/**
+ * PRÁCTICA 9: los usuarios están en la tabla Usuarios de la base de datos.
+ * Devuelve los datos necesarios para iniciar sesión o null si el usuario no existe.
+ * La comparación del nombre usa BINARY para que distinga mayúsculas y minúsculas
+ * (el cotejamiento utf8mb4_unicode_ci consideraría iguales "MLopez23" y "mlopez23").
+ */
+function usuarioPorNombre(string $nombre): ?array
 {
-    static $usuarios = null;
-    return $usuarios ??= require __DIR__ . '/../datos/usuarios.php';
+    if ($nombre === '' || mb_strlen($nombre) > 15) {
+        return null;
+    }
+    return consultarFila(
+        'SELECT IdUsuario, NomUsuario, Clave, Estilo FROM Usuarios WHERE NomUsuario = BINARY ?',
+        's',
+        [$nombre]
+    );
 }
 
 /** Nombre del usuario que ha iniciado sesión, o null si no hay nadie. */
 function usuarioActual(): ?string
 {
-    return $_SESSION['usuario'] ?? null;
+    return isset($_SESSION['idUsuario']) ? ($_SESSION['usuario'] ?? null) : null;
+}
+
+/** Identificador (IdUsuario) del usuario que ha iniciado sesión, o null si no hay nadie. */
+function idUsuarioActual(): ?int
+{
+    return isset($_SESSION['idUsuario'], $_SESSION['usuario']) ? (int) $_SESSION['idUsuario'] : null;
 }
 
 function estaAutenticado(): bool
 {
-    return usuarioActual() !== null;
+    return idUsuarioActual() !== null;
 }
 
 /**
  * Guarda en la sesión los datos del usuario que acaba de entrar.
+ *   $fila  Fila de la tabla Usuarios (IdUsuario, NomUsuario, Estilo).
  *   $recordado  true si ha entrado gracias a la cookie de "Recordarme".
  *   $ultimaVisita  fecha (timestamp) de la última visita que se mostrará en el mensaje de bienvenida.
+ *
+ * Práctica 9: el estilo es el campo Estilo de la tabla Usuarios (identificador de la tabla Estilos).
  */
-function iniciarSesionUsuario(string $usuario, bool $recordado = false, ?int $ultimaVisita = null): void
+function iniciarSesionUsuario(array $fila, bool $recordado = false, ?int $ultimaVisita = null): void
 {
     // Nuevo identificador de sesión al cambiar de privilegios: evita la fijación de sesión
     session_regenerate_id(true);
-    $_SESSION['usuario']      = $usuario;
-    $_SESSION['estilo']       = usuariosRegistrados()[$usuario]['estilo'] ?? ESTILO_PRINCIPAL;
-    $_SESSION['recordado']    = $recordado;
+    $_SESSION['idUsuario'] = (int) $fila['IdUsuario'];
+    $_SESSION['usuario'] = $fila['NomUsuario'];
+    $_SESSION['estilo'] = (int) $fila['Estilo'];
+    $_SESSION['recordado'] = $recordado;
     $_SESSION['ultimaVisita'] = $ultimaVisita;
 }
 
@@ -202,13 +223,13 @@ function recordarUsuario(string $usuario): void
 {
     olvidarUsuario(); // en un equipo solo se recuerda a un usuario: el último que marcó la opción
 
-    $token  = bin2hex(random_bytes(32));
+    $token = bin2hex(random_bytes(32));
     $caduca = time() + DURACION_RECORDAR;
 
     $tokens = leerTokens();
     $tokens[hash('sha256', $token)] = [
-        'usuario'      => $usuario,
-        'caduca'       => $caduca,
+        'usuario' => $usuario,
+        'caduca' => $caduca,
         'ultimaVisita' => time(), // si no se ha usado nunca la cookie, la última visita es este inicio de sesión
     ];
     guardarTokens($tokens);
@@ -251,16 +272,17 @@ function accesoRecordado(): bool
     }
 
     $tokens = leerTokens();
-    $clave  = hash('sha256', $token);
-    $datos  = $tokens[$clave] ?? null;
+    $clave = hash('sha256', $token);
+    $datos = $tokens[$clave] ?? null;
 
-    if ($datos === null || $datos['caduca'] <= time() || !isset(usuariosRegistrados()[$datos['usuario']])) {
-        olvidarUsuario(); // token desconocido, caducado o de un usuario que ya no existe
+    $fila = ($datos !== null && $datos['caduca'] > time()) ? usuarioPorNombre((string) $datos['usuario']) : null;
+    if ($fila === null) {
+        olvidarUsuario(); // token desconocido, caducado o de un usuario que ya no existe en la base de datos
         return false;
     }
 
     // Última visita: la última vez que se usaron los datos de "Recordarme" (o el inicio de sesión original)
-    iniciarSesionUsuario($datos['usuario'], true, $datos['ultimaVisita']);
+    iniciarSesionUsuario($fila, true, $datos['ultimaVisita']);
 
     $tokens[$clave]['ultimaVisita'] = time();
     guardarTokens($tokens);
@@ -291,21 +313,48 @@ function textoUltimaVisita(int $momento): string
     return 'el ' . date('d/m/y', $momento) . ' a las ' . date('H:i', $momento);
 }
 
-// Estilos del sitio (título del estilo => hojas de estilo que lo forman)
-const ESTILO_PRINCIPAL = 'Estilo principal';
-const ESTILOS = [
-    'Estilo principal'              => ['css/estilos.css'],
-    'Modo noche'                    => ['css/estilos.css', 'css/noche.css'],
-    'Alto contraste'                => ['css/estilos.css', 'css/contraste.css'],
-    'Letra grande'                  => ['css/estilos.css', 'css/letra-grande.css'],
-    'Alto contraste y letra grande' => ['css/estilos.css', 'css/contraste.css', 'css/letra-grande.css'],
-];
-
-/** Estilo que hay que aplicar: el del usuario (guardado en la sesión) o el principal. */
-function estiloActual(): string
+/**
+ * PRÁCTICA 9: los estilos están en la tabla Estilos.
+ * Devuelve IdEstilo => ['nombre', 'descripcion', 'hojas'], donde 'hojas' son las hojas de estilo que lo
+ * forman: siempre css/estilos.css más la hoja del campo Fichero (si tiene).
+ */
+function estilos(): array
 {
-    $estilo = $_SESSION['estilo'] ?? ESTILO_PRINCIPAL;
-    return isset(ESTILOS[$estilo]) ? $estilo : ESTILO_PRINCIPAL;
+    static $estilos = null;
+    if ($estilos === null) {
+        $estilos = [];
+        foreach (consultar('SELECT IdEstilo, Nombre, Descripcion, Fichero FROM Estilos ORDER BY IdEstilo') as $f) {
+            $hojas = ['css/estilos.css'];
+            // Solo se acepta un nombre de fichero .css sencillo (sin rutas): css/<fichero>
+            if ($f['Fichero'] !== null && preg_match('/^[a-z0-9-]+\.css$/i', $f['Fichero'])) {
+                $hojas[] = 'css/' . $f['Fichero'];
+            }
+            $estilos[(int) $f['IdEstilo']] = [
+                'nombre' => $f['Nombre'],
+                'descripcion' => $f['Descripcion'],
+                'hojas' => $hojas,
+            ];
+        }
+    }
+    return $estilos;
+}
+
+/** Estilo que hay que aplicar (IdEstilo): el del usuario (guardado en la sesión) o el de por defecto. */
+function estiloActual(): int
+{
+    $estilos = estilos();
+    $estilo = $_SESSION['estilo'] ?? null;
+    if (is_int($estilo) && isset($estilos[$estilo])) {
+        return $estilo;
+    }
+    $porDefecto = (int) opcionSitio('EstiloPorDefecto', 1);
+    return isset($estilos[$porDefecto]) ? $porDefecto : (int) array_key_first($estilos);
+}
+
+/** Nombre del estilo actual (por ejemplo "Modo noche"). */
+function nombreEstiloActual(): string
+{
+    return estilos()[estiloActual()]['nombre'] ?? '';
 }
 
 // Acceso automático con "Recordarme" en cualquier página (antes de generar la salida)

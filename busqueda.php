@@ -1,5 +1,9 @@
 <?php
-/* Formulario de búsqueda. Envía los datos por GET a resultado-busqueda.php (la búsqueda se puede guardar en favoritos). */
+/*
+ * Formulario de búsqueda. Envía los datos por GET a resultado-busqueda.php (la búsqueda se puede guardar en favoritos).
+ * Práctica 9: el tipo de anuncio, el tipo de vivienda y el país salen de las tablas TiposAnuncios,
+ * TiposViviendas y Paises (campos compartidos con crear-anuncio.php en includes/listas.php).
+ */
 $titulo = 'Buscar inmuebles';
 require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
@@ -7,25 +11,15 @@ require_once 'includes/inicio.php';
 <main id="contenido">
 <h1>Buscar inmuebles</h1>
 <form class="conBorde" action="resultado-busqueda.php" method="get">
-<fieldset>
-<legend>Tipo de anuncio</legend>
-<?= radios('tipo-anuncio', TIPOS_ANUNCIO) ?>
-</fieldset>
-<p>
-<label for="tipo-vivienda">Tipo de vivienda</label><br>
-<select id="tipo-vivienda" name="tipo-vivienda">
-<?= opciones(TIPOS_VIVIENDA, '', '(Cualquiera)') ?>
-</select>
-</p>
+<?= campoTipoAnuncio() ?>
+<?= campoTipoVivienda() ?>
 <p>
 <label for="ciudad">Ciudad</label><br>
 <input type="text" id="ciudad" name="ciudad">
 </p>
 <p>
 <label for="pais">País</label><br>
-<select id="pais" name="pais">
-<?= opciones(PAISES, 'espana', '(Cualquiera)') ?>
-</select>
+<?= selectPais('pais', 'pais', '', '(Cualquiera)') ?>
 </p>
 <fieldset>
 <legend>Precio entre</legend>

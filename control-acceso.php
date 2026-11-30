@@ -4,7 +4,9 @@
  *
  * 1. Comprueba que se han escrito el usuario y la contraseña (trim() quita espacios y tabuladores,
  *    así que un campo con solo espacios o tabuladores cuenta como vacío).
- * 2. Comprueba que el usuario y la contraseña están en datos/usuarios.php.
+ * 2. PRÁCTICA 9: comprueba que el usuario existe en la tabla Usuarios y que la contraseña es correcta.
+ *    En la base de datos no se guarda la contraseña sino su hash (password_hash()), así que se
+ *    comprueba con password_verify().
  * 3. Si hay un error → redirige a index.php. PRÁCTICA 8: el error ya NO viaja en la URL,
  *    se guarda como FLASHDATA en la sesión (se lee una sola vez y desaparece).
  * 4. Si todo es correcto → guarda el usuario en la SESIÓN, y si se ha marcado "Recordarme en este
@@ -27,9 +29,9 @@ if ($usuario === '' || $password === '') {
     redirigir('index.php');
 }
 
-$usuarios = usuariosRegistrados();
+$fila = usuarioPorNombre($usuario);
 
-if (!isset($usuarios[$usuario]) || !hash_equals($usuarios[$usuario]['password'], $password)) {
+if ($fila === null || !password_verify($password, $fila['Clave'])) {
     guardarFlash('error_acceso', 'incorrecto');
     guardarFlash('usuario_acceso', $usuario);
     redirigir('index.php');
@@ -37,7 +39,7 @@ if (!isset($usuarios[$usuario]) || !hash_equals($usuarios[$usuario]['password'],
 
 // Acceso correcto: se guarda en la sesión (con un identificador de sesión nuevo)
 $destino = destinoTrasLogin();
-iniciarSesionUsuario($usuario);
+iniciarSesionUsuario($fila);
 
 if ($recordar) {
     recordarUsuario($usuario);

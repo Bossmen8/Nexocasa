@@ -7,6 +7,7 @@
  *     seleccionado y la lista está desactivada (no se puede cambiar). Como un <select disabled>
  *     no se envía, el valor viaja en un campo oculto.
  * La subida de la foto y la página de respuesta se harán en una práctica posterior.
+ * Práctica 9: la lista de anuncios sale de la base de datos (solo los del usuario de la sesión).
  */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
@@ -16,7 +17,7 @@ require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
 require_once 'includes/anuncios.php';
 
-$anuncioFijo = obtenerAnuncio(leerId('anuncio'));        // null si se llega desde el menú
+$anuncioFijo = anuncioDelUsuario(leerId('anuncio'));     // null si se llega desde el menú (o no es suyo)
 $seleccionado = $anuncioFijo ? (string) $anuncioFijo['id'] : '';
 ?>
 <main id="contenido">
