@@ -14,8 +14,21 @@
  */
 
 const FICHERO_CONFIG = __DIR__ . '/../config/config.ini';
+// Datos del alojamiento web (servidor publicado). NO se sube a GitHub (.gitignore).
+const FICHERO_CONFIG_SERVIDOR = __DIR__ . '/../config/servidor.ini';
 
-/** Configuración del sitio (config/config.ini), organizada por secciones: config()['DB']['Server']. */
+/** true si la web se está ejecutando en el equipo local (XAMPP): http://localhost o 127.0.0.1. */
+function esLocal(): bool
+{
+    $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost'));
+    return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
+}
+
+/**
+ * Configuración del sitio (config/config.ini), organizada por secciones: config()['DB']['Server'].
+ * Si la web NO se ejecuta en localhost y existe config/servidor.ini, sus valores sustituyen a los de
+ * config.ini. Así la misma carpeta funciona en XAMPP y en el alojamiento web sin tener que editar nada.
+ */
 function config(): array
 {
     static $config = null;
@@ -23,6 +36,13 @@ function config(): array
         $leido = is_readable(FICHERO_CONFIG) ? parse_ini_file(FICHERO_CONFIG, true) : false;
         if ($leido === false || !isset($leido['DB'])) {
             throw new RuntimeException('No se puede leer el fichero de configuración config/config.ini');
+        }
+        if (!esLocal() && is_readable(FICHERO_CONFIG_SERVIDOR)) {
+            $servidor = parse_ini_file(FICHERO_CONFIG_SERVIDOR, true);
+            if ($servidor === false) {
+                throw new RuntimeException('No se puede leer el fichero de configuración config/servidor.ini');
+            }
+            $leido = array_replace_recursive($leido, $servidor);
         }
         $config = $leido;
     }

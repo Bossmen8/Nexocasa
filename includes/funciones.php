@@ -61,8 +61,20 @@ function redirigir(string $pagina, array $parametros = []): void
     $host = $_SERVER['HTTP_HOST'];
     $uri = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
     $consulta = $parametros ? '?' . http_build_query($parametros) : '';
-    header("Location: http://$host$uri/$pagina$consulta");
+    header('Location: ' . protocolo() . "://$host$uri/$pagina$consulta");
     exit;
+}
+
+/**
+ * Práctica 9: protocolo de la petición actual ('https' o 'http'). En XAMPP es http, pero en un
+ * alojamiento web suele ser https (a veces detrás de un proxy que lo indica con X-Forwarded-Proto).
+ */
+function protocolo(): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+          || ($_SERVER['SERVER_PORT'] ?? '') === '443'
+          || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    return $https ? 'https' : 'http';
 }
 
 // ---------- Formato ----------
