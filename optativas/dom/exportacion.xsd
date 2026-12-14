@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OPTATIVA PHP (DOM) - Esquema XML del fichero de exportación de los datos de un usuario de Nexocasa.
+  Describe el vocabulario propio (etiquetas y atributos) que genera exportar-xml.php. Sirve para:
+    · Documentar el formato (por ejemplo, para que otra aplicación pueda importarlo).
+    · Comprobar que el documento generado es VÁLIDO: exportar-xml.php llama a DOMDocument::schemaValidate().
+  No hay ningún elemento para la contraseña: nunca se exporta.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- ===== Tipos simples ===== -->
+  <xs:simpleType name="Texto255">
+    <xs:restriction base="xs:string"><xs:maxLength value="255"/></xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Dinero">
+    <xs:restriction base="xs:decimal"><xs:minInclusive value="0"/><xs:fractionDigits value="2"/></xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="TextoConId">
+    <xs:simpleContent>
+      <xs:extension base="xs:string"><xs:attribute name="id" type="xs:positiveInteger" use="required"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="Importe">
+    <xs:simpleContent>
+      <xs:extension base="Dinero">
+        <xs:attribute name="moneda" type="xs:string" use="required"/>
+        <xs:attribute name="periodo" use="optional">
+          <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="mensual"/></xs:restriction></xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- ===== Documento ===== -->
+  <xs:element name="ExportacionUsuario">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Usuario" type="Usuario"/>
+        <xs:element name="Anuncios" type="Anuncios"/>
+        <xs:element name="Mensajes" type="Mensajes"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="fechaExportacion" type="xs:dateTime" use="required"/>
+      <xs:attribute name="sitio" type="xs:anyURI" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- ===== Perfil del usuario ===== -->
+  <xs:complexType name="Usuario">
+    <xs:sequence>
+      <xs:element name="NombreUsuario" type="Texto255"/>
+      <xs:element name="Email" type="Texto255"/>
+      <xs:element name="Sexo">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="codigo" use="required">
+                <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="1"/><xs:maxInclusive value="3"/></xs:restriction></xs:simpleType>
+              </xs:attribute>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="FechaNacimiento" type="xs:date"/>
+      <xs:element name="Ciudad" type="Texto255" minOccurs="0"/>
+      <xs:element name="Pais" type="TextoConId" minOccurs="0"/>
+      <xs:element name="Foto" type="Texto255" minOccurs="0"/>
+      <xs:element name="FechaRegistro" type="xs:dateTime"/>
+      <xs:element name="EstiloVisual" type="TextoConId"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <!-- ===== Anuncios ===== -->
+  <xs:complexType name="Anuncios">
+    <xs:sequence>
+      <xs:element name="Anuncio" type="Anuncio" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="total" type="xs:nonNegativeInteger" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Anuncio">
+    <xs:sequence>
+      <xs:element name="Titulo" type="Texto255"/>
+      <xs:element name="Descripcion" type="xs:string"/>
+      <xs:element name="Precio" type="Importe"/>
+      <xs:element name="Ciudad" type="Texto255"/>
+      <xs:element name="Pais" type="xs:string"/>
+      <xs:element name="FechaPublicacion" type="xs:dateTime"/>
+      <xs:element name="Caracteristicas">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Superficie" minOccurs="0">
+              <xs:complexType>
+                <xs:simpleContent>
+                  <xs:extension base="xs:decimal"><xs:attribute name="unidad" type="xs:string" use="required"/></xs:extension>
+                </xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="Habitaciones" type="xs:integer" minOccurs="0"/>
+            <xs:element name="Banyos" type="xs:integer" minOccurs="0"/>
+            <xs:element name="Planta" type="xs:integer" minOccurs="0"/>
+            <xs:element name="AnyoConstruccion" type="xs:integer" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="FotoPrincipal" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Fichero" type="Texto255"/>
+            <xs:element name="TextoAlternativo" type="Texto255"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Fotos">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Foto" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Titulo" type="Texto255"/>
+                  <xs:element name="TextoAlternativo" type="Texto255"/>
+                  <xs:element name="Fichero" type="Texto255"/>
+                  <xs:element name="FechaSubida" type="xs:dateTime" minOccurs="0"/>
+                </xs:sequence>
+                <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="total" type="xs:nonNegativeInteger" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="SolicitudesFolleto">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Solicitud" type="Solicitud" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="total" type="xs:nonNegativeInteger" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="tipo" type="xs:string" use="required"/>
+    <xs:attribute name="tipoVivienda" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Solicitud">
+    <xs:sequence>
+      <xs:element name="Nombre" type="xs:string"/>
+      <xs:element name="Email" type="Texto255"/>
+      <xs:element name="Direccion" type="xs:string"/>
+      <xs:element name="Telefono" type="xs:string" minOccurs="0"/>
+      <xs:element name="TextoAdicional" type="xs:string" minOccurs="0"/>
+      <xs:element name="ColorPortada">
+        <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="#[0-9a-fA-F]{6}"/></xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="Copias" type="xs:positiveInteger"/>
+      <xs:element name="Resolucion">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:positiveInteger"><xs:attribute name="unidad" type="xs:string" use="required"/></xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="FechaRecepcion" type="xs:date" minOccurs="0"/>
+      <xs:element name="ImpresionColor" type="xs:boolean"/>
+      <xs:element name="MostrarPrecio" type="xs:boolean"/>
+      <xs:element name="Coste" type="Importe"/>
+      <xs:element name="FechaSolicitud" type="xs:dateTime"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <!-- ===== Mensajes ===== -->
+  <xs:complexType name="Mensajes">
+    <xs:sequence>
+      <xs:element name="Mensaje" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Tipo" type="xs:string"/>
+            <xs:element name="Texto" type="xs:string"/>
+            <xs:element name="Fecha" type="xs:dateTime"/>
+            <xs:element name="Anuncio" type="TextoConId"/>
+            <xs:choice>
+              <xs:element name="Destinatario" type="TextoConId"/>
+              <xs:element name="Remitente" type="TextoConId"/>
+            </xs:choice>
+          </xs:sequence>
+          <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+          <xs:attribute name="direccion" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string"><xs:enumeration value="enviado"/><xs:enumeration value="recibido"/></xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="anuncioId" type="xs:positiveInteger" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="total" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="enviados" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="recibidos" type="xs:nonNegativeInteger" use="required"/>
+  </xs:complexType>
+</xs:schema>
