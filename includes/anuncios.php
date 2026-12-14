@@ -33,8 +33,10 @@ function filaAAnuncio(array $f): array
         'tipoAnuncio' => $f['NomTAnuncio'],
         'tipoVivienda' => $f['NomTVivienda'],
         'foto' => rutaFoto($f['FPrincipal']),
-        'altFoto' => $f['Alternativo'],
-        'alt' => $f['Alternativo'],
+        // Práctica 10: un anuncio puede no tener foto principal todavía (se muestra img/sin-foto.svg)
+        'altFoto' => $f['Alternativo'] ?? 'Anuncio todavía sin foto',
+        'alt' => $f['Alternativo'] ?? 'Anuncio todavía sin foto',
+        'fichero' => $f['FPrincipal'],
         'titulo' => $f['Titulo'],
         'precio' => (float) $f['Precio'],
         'texto' => $f['Texto'],
@@ -414,6 +416,10 @@ function fichaAnuncio(array $a, bool $privada = false): void
                         aria-hidden="true"></i>Ver los mensajes recibidos</a></p>
             <p><a href="anadir-foto.php?anuncio=<?= (int) $a['id'] ?>"><i class="fa-solid fa-camera"
                         aria-hidden="true"></i>Añadir una foto a este anuncio</a></p>
+            <p><a href="modificar-anuncio.php?id=<?= (int) $a['id'] ?>"><i class="fa-solid fa-pen"
+                        aria-hidden="true"></i>Modificar el anuncio</a></p>
+            <p><a href="eliminar-anuncio.php?id=<?= (int) $a['id'] ?>"><i class="fa-solid fa-trash"
+                        aria-hidden="true"></i>Eliminar el anuncio</a></p>
             <p><a href="mis-anuncios.php"><i class="fa-solid fa-rectangle-list" aria-hidden="true"></i>Volver a mis anuncios</a>
             </p>
         <?php elseif ($a['idUsuario'] !== idUsuarioActual()): ?>

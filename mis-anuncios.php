@@ -46,7 +46,9 @@ $anuncios = anunciosDelUsuario();
 <a href="ver-anuncio.php?id=<?= $id ?>">Ver</a> ·
 <a href="ver-fotos-privada.php?id=<?= $id ?>">Fotos (<?= $a['nFotos'] ?>)</a> ·
 <a href="mensajes-anuncio.php?id=<?= $id ?>">Mensajes</a> ·
-<a href="anadir-foto.php?anuncio=<?= $id ?>">Añadir foto</a>
+<a href="anadir-foto.php?anuncio=<?= $id ?>">Añadir foto</a> ·
+<a href="modificar-anuncio.php?id=<?= $id ?>">Modificar</a> ·
+<a href="eliminar-anuncio.php?id=<?= $id ?>">Eliminar</a>
 </td>
 </tr>
 <?php endforeach; ?>

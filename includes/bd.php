@@ -82,6 +82,24 @@ function consultarValor(string $sql, string $tipos = '', array $valores = [])
 }
 
 /**
+ * Práctica 10: ejecuta un INSERT, UPDATE o DELETE con una sentencia preparada.
+ * Devuelve [filas afectadas, id generado por AUTO_INCREMENT (o 0)].
+ */
+function ejecutar(string $sql, string $tipos = '', array $valores = []): array
+{
+    $stmt = bd()->prepare($sql);
+    try {
+        if ($tipos !== '') {
+            $stmt->bind_param($tipos, ...$valores);
+        }
+        $stmt->execute();
+        return [$stmt->affected_rows, (int) bd()->insert_id];
+    } finally {
+        $stmt->close();
+    }
+}
+
+/**
  * Escapa los comodines de LIKE (% y _) para que se busquen literalmente.
  * (La sentencia preparada ya evita la inyección de SQL; esto solo evita que "%" lo encuentre todo.)
  */

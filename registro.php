@@ -7,6 +7,7 @@
  *
  * PRÁCTICA 9: la lista de países sale de la tabla Paises. El formulario está en
  * includes/formulario-usuario.php porque lo comparte con "Mis datos" (mis-datos.php).
+ * PRÁCTICA 10: los errores llegan como campo => mensaje (validarDatosUsuario()).
  */
 require_once 'includes/funciones.php';
 require_once 'includes/registro-validacion.php';
@@ -15,7 +16,7 @@ $scriptsValidacion = ['js/validaciones.js', 'js/interfaz.js', 'js/registro.js'];
 
 // Errores y datos recibidos como flashdata
 $flash = leerFlash('registro', []);
-[$errores, $resumen] = erroresRegistro(is_array($flash['errores'] ?? null) ? $flash['errores'] : []);
+$errores = erroresDeFlash($flash['errores'] ?? []);
 $anteriores = is_array($flash['datos'] ?? null) ? $flash['datos'] : [];
 
 // Valores previos de los campos (vacíos la primera vez)

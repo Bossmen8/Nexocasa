@@ -44,6 +44,22 @@ function costeFolleto(int $paginas, int $fotos, bool $color, int $dpi): int
     return $total;
 }
 
+/**
+ * Práctica 10: número de fotos que caben en una página del folleto (config.ini → [Folleto] FotosPorPagina).
+ * Se usa para calcular el número de páginas de un folleto a partir del número de fotos del anuncio.
+ */
+function fotosPorPagina(): int
+{
+    $n = filter_var(config()['Folleto']['FotosPorPagina'] ?? 3, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return $n === false ? 3 : $n;
+}
+
+/** Páginas del folleto: las fotos repartidas a fotosPorPagina() por página (como mínimo 1 página). 7 fotos y 3 por página → 3. */
+function paginasFolleto(int $fotos): int
+{
+    return max(1, (int) ceil($fotos / fotosPorPagina()));
+}
+
 /** Convierte céntimos en texto con formato español: 1234 → "12,34 €". */
 function centimosAEuros(int $centimos): string
 {
@@ -54,8 +70,9 @@ function centimosAEuros(int $centimos): string
  * Genera la tabla de posibles costes (Figura 2 del enunciado) con PHP.
  * Filas: de 1 a 15 páginas (3 fotos por página). Columnas: B/N y color × dos rangos de resolución.
  */
-function tablaCostes(int $maxPaginas = 15, int $fotosPorPagina = 3): void
+function tablaCostes(int $maxPaginas = 15, ?int $fotosPorPagina = null): void
 {
+    $fotosPorPagina ??= fotosPorPagina();
     $rangos = [[150, 300], [450, 900]];
     $modos = ['Blanco y negro' => false, 'Color' => true];
     ?>

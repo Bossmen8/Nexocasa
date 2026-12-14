@@ -81,7 +81,9 @@ function protocolo(): string
 
 function formatearPrecio(float $euros): string
 {
-    return number_format($euros, 0, ',', '.') . ' €';
+    // Práctica 10: con céntimos se muestran los 2 decimales (1.250,50 €); si no, sin decimales (1.350 €)
+    $conCentimos = round($euros * 100) % 100 !== 0;
+    return number_format($euros, $conCentimos ? 2 : 0, ',', '.') . ' €';
 }
 
 function formatearEuros(float $euros): string
@@ -169,6 +171,30 @@ function radios(string $nombre, array $lista, string $marcado = ''): string
 function novalidate(): string
 {
     return VALIDACION_CLIENTE ? '' : ' novalidate';
+}
+
+/**
+ * Práctica 10: atributo maxlength solo si la validación en el cliente está activada. Así, con la
+ * validación de HTML desactivada, se pueden escribir textos demasiado largos para comprobar que PHP
+ * los rechaza.
+ */
+function limite(int $caracteres): string
+{
+    return VALIDACION_CLIENTE ? ' maxlength="' . $caracteres . '"' : '';
+}
+
+/** Atributo required solo si la validación en el cliente está activada. */
+function obligatorio(): string
+{
+    return VALIDACION_CLIENTE ? ' required' : '';
+}
+
+/** Práctica 10: las páginas de respuesta solo aceptan POST. Si se abren directamente, se vuelve a $pagina. */
+function requerirPost(string $pagina): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirigir($pagina);
+    }
 }
 
 /** Muestra un recuadro con una lista de errores (usa los estilos .resumen-errores de la práctica 6). */

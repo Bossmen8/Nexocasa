@@ -1,0 +1,11 @@
+-- =====================================================================================
+-- PRÁCTICA 10 - Cambio en la base de datos (para una base de datos creada con la práctica 9)
+--
+-- Un anuncio recién creado todavía no tiene foto: FPrincipal ya podía ser NULL, pero Alternativo era
+-- NOT NULL. Ahora también puede ser NULL. El CHECK de 10 a 255 caracteres se mantiene (con NULL no falla).
+--
+-- Cómo usarlo: en phpMyAdmin, selecciona la base de datos (pibd en XAMPP, if0_..._pibd en el hosting)
+-- → pestaña "SQL" → pega esta sentencia → "Continuar". No borra ningún dato.
+-- (Si importas de nuevo pibd.sql o pibd-hosting.sql, ya lleva el cambio y no hace falta.)
+-- =====================================================================================
+ALTER TABLE Anuncios MODIFY Alternativo VARCHAR(255) NULL;

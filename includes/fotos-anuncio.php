@@ -19,8 +19,16 @@ $enlaceAnuncio = $anuncio ? (($privada ? 'ver-anuncio.php' : 'detalle-anuncio.ph
                     <li>
                         <figure>
                             <img src="<?= e($foto['src']) ?>" alt="<?= e($foto['alt']) ?>" width="320">
-                            <figcaption><?= e($foto['titulo']) ?></figcaption>
+                            <figcaption><?= e($foto['titulo']) ?>
+                                <?php if ($foto['src'] === $anuncio['foto'] && $foto['alt'] === $anuncio['altFoto']): ?>
+                                    <small>(foto principal)</small>
+                                <?php endif; ?>
+                            </figcaption>
                         </figure>
+                        <?php if ($privada): ?>
+                            <p><a href="eliminar-foto.php?id=<?= (int) $foto['id'] ?>"><i class="fa-solid fa-trash"
+                                        aria-hidden="true"></i>Eliminar esta foto</a></p>
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
