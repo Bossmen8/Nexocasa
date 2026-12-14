@@ -40,34 +40,41 @@ function tablaMensajes(array $mensajes, string $titulo, string $columnaUsuario, 
 {
     $cabeceraUsuario = $columnaUsuario === 'origen' ? 'Enviado por' : 'Enviado a';
     ?>
-<table>
-<caption><?= e($titulo) ?> (<?= count($mensajes) ?>)</caption>
-<?php if (!$mensajes): ?>
-<tr><td>No hay ningún mensaje.</td></tr>
-<?php else: ?>
-<thead>
-<tr>
-<th scope="col">Tipo</th>
-<th scope="col">Texto</th>
-<?php if ($conAnuncio): ?><th scope="col">Anuncio</th><?php endif; ?>
-<th scope="col">Fecha</th>
-<th scope="col"><?= $cabeceraUsuario ?></th>
-</tr>
-</thead>
-<tbody>
-<?php foreach ($mensajes as $m):
-    $idOtro = $columnaUsuario === 'origen' ? $m['IdOrigen'] : $m['IdDestino'];
-    $nomOtro = $columnaUsuario === 'origen' ? $m['NomOrigen'] : $m['NomDestino']; ?>
-<tr>
-<td><?= e($m['NomTMensaje']) ?></td>
-<td><?= nl2br(e($m['Texto'])) ?></td>
-<?php if ($conAnuncio): ?><td><a href="detalle-anuncio.php?id=<?= (int) $m['Anuncio'] ?>"><?= e($m['Titulo']) ?></a></td><?php endif; ?>
-<td><time datetime="<?= e(str_replace(' ', 'T', $m['FRegistro'])) ?>"><?= e(formatearFechaHora($m['FRegistro'])) ?></time></td>
-<td><a href="perfil-usuario.php?id=<?= (int) $idOtro ?>"><?= e($nomOtro) ?></a></td>
-</tr>
-<?php endforeach; ?>
-</tbody>
-<?php endif; ?>
-</table>
-<?php
+    <table>
+        <caption><?= e($titulo) ?> (<?= count($mensajes) ?>)</caption>
+        <?php if (!$mensajes): ?>
+            <tr>
+                <td>No hay ningún mensaje.</td>
+            </tr>
+        <?php else: ?>
+            <thead>
+                <tr>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Texto</th>
+                    <?php if ($conAnuncio): ?>
+                        <th scope="col">Anuncio</th><?php endif; ?>
+                    <th scope="col">Fecha</th>
+                    <th scope="col"><?= $cabeceraUsuario ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($mensajes as $m):
+                    $idOtro = $columnaUsuario === 'origen' ? $m['IdOrigen'] : $m['IdDestino'];
+                    $nomOtro = $columnaUsuario === 'origen' ? $m['NomOrigen'] : $m['NomDestino']; ?>
+                    <tr>
+                        <td><?= e($m['NomTMensaje']) ?></td>
+                        <td><?= nl2br(e($m['Texto'])) ?></td>
+                        <?php if ($conAnuncio): ?>
+                            <td><a href="detalle-anuncio.php?id=<?= (int) $m['Anuncio'] ?>"><?= e($m['Titulo']) ?></a></td>
+                        <?php endif; ?>
+                        <td><time
+                                datetime="<?= e(str_replace(' ', 'T', $m['FRegistro'])) ?>"><?= e(formatearFechaHora($m['FRegistro'])) ?></time>
+                        </td>
+                        <td><a href="perfil-usuario.php?id=<?= (int) $idOtro ?>"><?= e($nomOtro) ?></a></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        <?php endif; ?>
+    </table>
+    <?php
 }
