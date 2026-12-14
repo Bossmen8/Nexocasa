@@ -95,14 +95,15 @@ CREATE TABLE Usuarios (
 -- Anuncios
 -- Precio: DECIMAL(12,2) y no FLOAT/DOUBLE, porque es una cantidad de dinero y los tipos en coma
 -- flotante no representan exactamente los céntimos (0,1 + 0,2 ≠ 0,3).
--- Alternativo: obligatorio, entre 10 y 255 caracteres (CHECK disponible desde MariaDB 10.2.1).
+-- Alternativo: entre 10 y 255 caracteres (CHECK disponible desde MariaDB 10.2.1). Práctica 10: puede ser
+-- NULL mientras el anuncio no tiene foto principal (un CHECK con NULL no falla).
 -- -------------------------------------------------------------------------------------
 CREATE TABLE Anuncios (
     IdAnuncio      INT UNSIGNED NOT NULL AUTO_INCREMENT,
     TAnuncio       SMALLINT UNSIGNED NOT NULL,
     TVivienda      SMALLINT UNSIGNED NOT NULL,
-    FPrincipal     VARCHAR(255) NULL,            -- nombre del fichero dentro de img/
-    Alternativo    VARCHAR(255) NOT NULL,
+    FPrincipal     VARCHAR(255) NULL,            -- nombre del fichero dentro de img/ (NULL = todavía sin foto)
+    Alternativo    VARCHAR(255) NULL,            -- texto alternativo de FPrincipal (NULL si no hay foto)
     Titulo         VARCHAR(255) NOT NULL,
     Precio         DECIMAL(12,2) NOT NULL,
     Texto          TEXT NOT NULL,

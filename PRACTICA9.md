@@ -253,3 +253,29 @@ Todas estas pruebas se han ejecutado con MariaDB 10.11 y el servidor de PHP 8.3 
   respuesta ya validan los datos contra la base de datos.
 - Los tokens de «Recordarme» siguen en `datos/privado/tokens-recordar.json`. Se podrían pasar a una tabla.
 - Los listados no están paginados (no se pide); con más datos convendría añadir `LIMIT ? OFFSET ?`.
+
+---
+
+## 12. Publicación en un alojamiento web (InfinityFree u otro)
+
+En un alojamiento compartido no se pueden crear bases de datos ni usuarios con SQL: se crean desde el panel.
+
+1. **Base de datos:** en el panel → *MySQL Databases* → crear una (por ejemplo `pibd`; el hosting le pone un
+   prefijo: `if0_12345678_pibd`). Anota el **servidor** (`sqlXXX.infinityfree.com`), el **nombre de la base de
+   datos**, el **usuario** (`if0_12345678`) y la **contraseña** (la de la cuenta de hosting, en *Account details*).
+2. **Tablas y datos:** abre **phpMyAdmin** de esa base de datos → *Importar* → **`sql/pibd-hosting.sql`**
+   (es `pibd.sql` sin `CREATE DATABASE`, `USE`, `CREATE USER` ni `GRANT`).
+3. **Ficheros:** sube el **contenido** de la carpeta `daw` a la carpeta **`htdocs`** del hosting, con el
+   administrador de archivos web (*Online File Manager*) o con un cliente FTP como FileZilla (los datos de FTP
+   están en el panel). No hace falta subir `Practica8.zip`, `PRACTICA*.md` ni `sql/`.
+4. **`config/config.ini` en el servidor:** cambia la sección `[DB]` por los datos del paso 1 (no hay que tocar
+   ningún `.php`). En tu equipo se queda la versión de XAMPP.
+5. **Permisos:** `datos/privado/` tiene que poder escribirse (para «Recordarme»). Normalmente ya se puede.
+6. **Comprobar:** abre `https://tu-subdominio.infinityfreeapp.com/` y prueba a entrar con `mlopez23` / `Casa_2026`.
+
+Diferencias con XAMPP que ya están resueltas en el código:
+- **HTTPS:** `redirigir()` usa `protocolo()`, así que redirige a `https://` si la web va por HTTPS, y las cookies
+  se marcan como `secure`.
+- **Mayúsculas en los nombres:** en Linux, `Anuncios` y `anuncios` son tablas distintas y `Logo.png` y `logo.png`
+  ficheros distintos. El código usa siempre el mismo nombre que el script SQL y que los ficheros.
+- `config/.htaccess` y `datos/.htaccess` impiden descargar la configuración y los datos desde el navegador.

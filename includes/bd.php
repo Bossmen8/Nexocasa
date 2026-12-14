@@ -1,21 +1,16 @@
 <?php
-/*
- * PRÁCTICA 9 - Acceso a la base de datos "pibd" con ext/mysqli (interfaz orientada a objetos).
- *
- *   · Los datos de conexión se leen del fichero de configuración config/config.ini con
- *     parse_ini_file(): si cambian, solo hay que tocar ese fichero.
- *   · Se conecta con el usuario "wwwdata", que solo tiene permisos SELECT, INSERT, UPDATE y DELETE.
- *   · mysqli_report() hace que cualquier error de conexión o de consulta lance una excepción
- *     (mysqli_sql_exception) en lugar de devolver false. Un manejador global la captura, guarda el
- *     detalle en el log del servidor y muestra al usuario un mensaje sin información técnica.
- *   · Todas las consultas que llevan datos externos usan SENTENCIAS PREPARADAS (prepare + bind_param),
- *     así que es imposible la inyección de SQL: los valores nunca se concatenan dentro del SQL.
- *   · La conexión usa utf8mb4, el mismo juego de caracteres que las páginas (UTF-8) y la base de datos.
- */
 
 const FICHERO_CONFIG = __DIR__ . '/../config/config.ini';
+// Datos del alojamiento web (servidor publicado). NO se sube a GitHub (.gitignore).
+const FICHERO_CONFIG_SERVIDOR = __DIR__ . '/../config/servidor.ini';
 
-/** Configuración del sitio (config/config.ini), organizada por secciones: config()['DB']['Server']. */
+function esLocal(): bool
+{
+    $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost'));
+    return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
+}
+
+
 function config(): array
 {
     static $config = null;
@@ -23,6 +18,13 @@ function config(): array
         $leido = is_readable(FICHERO_CONFIG) ? parse_ini_file(FICHERO_CONFIG, true) : false;
         if ($leido === false || !isset($leido['DB'])) {
             throw new RuntimeException('No se puede leer el fichero de configuración config/config.ini');
+        }
+        if (!esLocal() && is_readable(FICHERO_CONFIG_SERVIDOR)) {
+            $servidor = parse_ini_file(FICHERO_CONFIG_SERVIDOR, true);
+            if ($servidor === false) {
+                throw new RuntimeException('No se puede leer el fichero de configuración config/servidor.ini');
+            }
+            $leido = array_replace_recursive($leido, $servidor);
         }
         $config = $leido;
     }
@@ -35,10 +37,7 @@ function opcionSitio(string $nombre, $siNoExiste = null)
     return config()['Sitio'][$nombre] ?? $siNoExiste;
 }
 
-/**
- * Conexión con la base de datos. Se abre la primera vez que se necesita y se reutiliza en el resto
- * de la página (una sola conexión por petición). PHP la cierra automáticamente al terminar el script.
- */
+
 function bd(): mysqli
 {
     static $mysqli = null;
@@ -51,13 +50,7 @@ function bd(): mysqli
     return $mysqli;
 }
 
-/**
- * Ejecuta una consulta SELECT con una sentencia preparada y devuelve TODAS las filas como arrays
- * asociativos.
- *   $sql     Sentencia con marcadores "?" en el lugar de cada valor.
- *   $tipos   Tipo de cada valor: i = entero, d = real, s = texto (también fechas). Ejemplo: 'isd'.
- *   $valores Valores, en el mismo orden que los marcadores.
- */
+
 function consultar(string $sql, string $tipos = '', array $valores = []): array
 {
     $stmt = bd()->prepare($sql);
@@ -89,6 +82,24 @@ function consultarValor(string $sql, string $tipos = '', array $valores = [])
 }
 
 /**
+ * Práctica 10: ejecuta un INSERT, UPDATE o DELETE con una sentencia preparada.
+ * Devuelve [filas afectadas, id generado por AUTO_INCREMENT (o 0)].
+ */
+function ejecutar(string $sql, string $tipos = '', array $valores = []): array
+{
+    $stmt = bd()->prepare($sql);
+    try {
+        if ($tipos !== '') {
+            $stmt->bind_param($tipos, ...$valores);
+        }
+        $stmt->execute();
+        return [$stmt->affected_rows, (int) bd()->insert_id];
+    } finally {
+        $stmt->close();
+    }
+}
+
+/**
  * Escapa los comodines de LIKE (% y _) para que se busquen literalmente.
  * (La sentencia preparada ya evita la inyección de SQL; esto solo evita que "%" lo encuentre todo.)
  */
@@ -109,11 +120,11 @@ set_exception_handler(function (Throwable $e): void {
         http_response_code(503);
         header('Content-Type: text/html; charset=utf-8');
         echo "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n"
-           . "<title>Nexocasa | Error</title>\n<link rel=\"stylesheet\" href=\"css/estilos.css\">\n</head>\n<body>\n";
+            . "<title>Nexocasa | Error</title>\n<link rel=\"stylesheet\" href=\"css/estilos.css\">\n</head>\n<body>\n";
     }
     echo '<main id="contenido"><div class="resumen-errores" role="alert"><h2>Lo sentimos, se ha producido un error</h2><p>',
         $esBD ? 'No se ha podido acceder a la base de datos. Inténtalo de nuevo dentro de unos minutos.'
-              : 'Se ha producido un error inesperado al generar la página.',
+        : 'Se ha producido un error inesperado al generar la página.',
         '</p><p><a href="index.php">Volver a la página principal</a></p></div></main>',
         "\n</body>\n</html>";
 });

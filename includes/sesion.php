@@ -41,7 +41,7 @@ function opcionesCookie(int $caduca): array
     return [
         'expires' => $caduca,
         'path' => rutaCookies(),
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // solo HTTPS si la web va por HTTPS
+        'secure' => protocolo() === 'https',   // solo HTTPS si la web va por HTTPS
         'httponly' => true,      // JavaScript no puede leer la cookie (document.cookie)
         'samesite' => 'Lax',     // no se envía en peticiones POST desde otros sitios
     ];
@@ -193,6 +193,42 @@ function cerrarSesion(): void
     session_destroy();                               // 3. destruye la sesión en el servidor
 }
 
+// ---------- Práctica 10: protección CSRF ----------
+// Las operaciones que modifican datos (insertar, modificar, borrar) se hacen con POST y llevan un token
+// secreto guardado en la sesión. Así otra web no puede enviar el formulario en nombre del usuario
+// (Cross-Site Request Forgery) aprovechando que tiene la sesión abierta.
+
+function tokenCSRF(): string
+{
+    if (empty($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+/** Campo oculto con el token, para poner dentro de cada <form method="post"> de la parte privada. */
+function campoCSRF(): string
+{
+    return '<input type="hidden" name="csrf" value="' . tokenCSRF() . '">';
+}
+
+/** Comprueba el token recibido. Si no coincide, no se hace nada y se vuelve a $pagina con un aviso. */
+function comprobarCSRF(string $pagina = 'menu-usuario.php'): void
+{
+    $recibido = $_POST['csrf'] ?? '';
+    if (!is_string($recibido) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $recibido)) {
+        guardarFlash('aviso', 'No se ha podido completar la operación porque la página había caducado. Vuelve a intentarlo.');
+        redirigir($pagina);
+    }
+}
+
+/** Comprueba la contraseña actual del usuario de la sesión (para confirmar operaciones delicadas). */
+function claveActualCorrecta(string $clave): bool
+{
+    $hash = consultarValor('SELECT Clave FROM Usuarios WHERE IdUsuario = ?', 'i', [idUsuarioActual()]);
+    return $clave !== '' && is_string($hash) && password_verify($clave, $hash);
+}
+
 // ---------- 5. "Recordarme en este equipo" ----------
 // La cookie solo guarda un token aleatorio de 64 caracteres. En el servidor (datos/privado/) se guarda
 // el HASH del token junto con el usuario, la fecha de caducidad y la fecha de la última visita.
@@ -245,6 +281,20 @@ function olvidarUsuario(): void
         unset($tokens[hash('sha256', $token)]);
         guardarTokens($tokens);
     }
+    if (isset($_COOKIE[COOKIE_RECORDAR])) {
+        borrarCookie(COOKIE_RECORDAR);
+    }
+}
+
+/**
+ * Práctica 10: invalida TODOS los tokens de "Recordarme" de un usuario (en todos los equipos) y borra
+ * la cookie de este navegador. Se usa al cambiar el nombre de usuario o la contraseña y al darse de baja:
+ * los equipos recordados tendrán que volver a pedir las credenciales nuevas.
+ */
+function olvidarTodosLosEquipos(string $usuario): void
+{
+    $tokens = array_filter(leerTokens(), fn($t) => ($t['usuario'] ?? null) !== $usuario);
+    guardarTokens($tokens);
     if (isset($_COOKIE[COOKIE_RECORDAR])) {
         borrarCookie(COOKIE_RECORDAR);
     }

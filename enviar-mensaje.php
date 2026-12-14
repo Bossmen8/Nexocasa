@@ -31,13 +31,14 @@ require_once 'includes/inicio.php';
 <p>Los campos marcados con un asterisco (*) son obligatorios.</p>
 <form class="conBorde" action="respuesta-enviar-mensaje.php" method="post"<?= novalidate() ?>>
 <input type="hidden" name="anuncio" value="<?= (int) $anuncio['id'] ?>">
+<?= campoCSRF() ?>
 <fieldset>
 <legend>Tipo de mensaje *</legend>
 <?= radios('tipo-mensaje', tiposMensaje()) ?>
 </fieldset>
 <p>
 <label for="texto-mensaje">Texto *</label><br>
-<textarea id="texto-mensaje" name="texto-mensaje" rows="6" cols="50" maxlength="4000" required></textarea>
+<textarea id="texto-mensaje" name="texto-mensaje" rows="6" cols="50"<?= limite(4000) ?><?= obligatorio() ?>></textarea>
 </p>
 <p><button type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Enviar mensaje</button></p>
 </form>

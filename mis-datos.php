@@ -1,9 +1,9 @@
 <?php
 /*
- * PRÁCTICA 9 - "Mis datos" (parte privada): muestra los datos de registro del usuario en el mismo
- * formulario que el registro (includes/formulario-usuario.php), rellenado con los datos actuales de
- * la tabla Usuarios. Guardar los cambios (UPDATE) se hará en una próxima práctica: de momento el
- * formulario se envía a error-404.php.
+ * "Mis datos" (parte privada): muestra los datos de registro del usuario en el mismo formulario que
+ * el registro (includes/formulario-usuario.php), rellenado con los datos actuales de la tabla Usuarios.
+ * PRÁCTICA 10: el formulario se envía a respuesta-mis-datos.php, que guarda los cambios (UPDATE).
+ * Si hay errores, vuelve aquí con los errores y lo que había escrito el usuario (flashdata).
  */
 require_once 'includes/funciones.php';
 requerirAcceso();
@@ -33,8 +33,15 @@ $v = [
     'pais'             => (string) $datos['Pais'],
 ];
 $fotoActual = rutaFoto($datos['Foto'], 'RutaFotosUsuarios');
-$errores = [];
-$resumen = [];
+
+// Si se vuelve de respuesta-mis-datos.php con errores, se muestra lo que había escrito el usuario
+$flash = leerFlash('mis-datos', []);
+$errores = erroresDeFlash($flash['errores'] ?? []);
+if ($errores && is_array($flash['datos'] ?? null)) {
+    foreach (CAMPOS_REGISTRO as $campo) {
+        $v[$campo] = leer($flash['datos'], $campo);
+    }
+}
 
 $titulo = 'Mis datos';
 $zona = 'privada';
@@ -45,10 +52,10 @@ require_once 'includes/inicio.php';
 <main id="contenido">
 <h1>Mis datos</h1>
 <p>Estos son tus datos de registro (te registraste el <?= e(formatearFecha($datos['FRegistro'])) ?>). Los campos marcados con un asterisco (*) son obligatorios.</p>
-<p class="aviso"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>La modificación de los datos estará disponible en una próxima versión.</p>
+<p>Cambia lo que quieras y escribe tu contraseña actual para confirmar los cambios. Deja en blanco «Nueva contraseña» si no quieres cambiarla.</p>
 <?php
 $modo = 'datos';
-$accion = 'error-404.php';
+$accion = 'respuesta-mis-datos.php';
 require 'includes/formulario-usuario.php';
 ?>
 </main>

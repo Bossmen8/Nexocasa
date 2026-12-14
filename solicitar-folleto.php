@@ -6,18 +6,27 @@
  * El formulario envía los datos por POST a respuesta-solicitar-folleto.php.
  * Práctica 9: la lista de anuncios son TODOS los anuncios del usuario leídos de la base de datos
  * y la lista de países sale de la tabla Paises.
+ * Práctica 10: validación HTML desactivada (la hace PHP) y token CSRF; si hay errores se vuelve aquí.
  */
 require_once 'includes/funciones.php';
 requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
+require_once 'includes/filtrado.php';
+require_once 'includes/tarifas.php';
+$scripts = ['js/folleto.js'];   // tabla de costes con JavaScript (práctica 6)
+
+// Práctica 10: si respuesta-solicitar-folleto.php encuentra errores, vuelve aquí con lo escrito
+$flash = leerFlash('folleto', []);
+$errores = erroresDeFlash($flash['errores'] ?? []);
+$escrito = is_array($flash['datos'] ?? null) ? $flash['datos'] : [];
+$v = fn(string $campo, string $porDefecto = '') => $errores ? leer($escrito, $campo) : $porDefecto;
+
+$idAnuncio = $errores ? leer($escrito, 'anuncio') : (string) (anuncioDelUsuario(leerId('anuncio'))['id'] ?? '');
+$misAnuncios = opcionesAnuncios();
+
 $titulo = 'Solicitar folleto publicitario';
 $zona = 'privada';
 require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
-require_once 'includes/anuncios.php';
-require_once 'includes/tarifas.php';
-$scripts = ['js/folleto.js'];   // tabla de costes con JavaScript (práctica 6)
-$idAnuncio = anuncioDelUsuario(leerId('anuncio'))['id'] ?? '';
-$misAnuncios = opcionesAnuncios();
 ?>
 <main id="contenido" class="columnas">
 <h1>Solicitud de impresión de folleto publicitario</h1>
@@ -44,91 +53,110 @@ que prefieras.
 </table>
 </aside>
 
-<form class="conBorde" action="respuesta-solicitar-folleto.php" method="post">
-<h2>Formulario de solicitud</h2>
-<p>
-<label for="texto-adicional">Texto adicional</label><br>
-<textarea id="texto-adicional" name="texto-adicional" rows="4" cols="50" maxlength="4000"></textarea>
-</p>
-<p>
-<label for="nombre">Nombre *</label><br>
-<input type="text" id="nombre" name="nombre" maxlength="200" required>
-</p>
-<p>
-<label for="email">&#9993; Correo electrónico *</label><br>
-<input type="email" id="email" name="email" maxlength="200" required>
-</p>
-<fieldset>
-<legend>Dirección de envío *</legend>
-<p><label for="calle">Calle</label> <input type="text" id="calle" name="calle" required></p>
-<p><label for="numero">Número</label> <input type="text" id="numero" name="numero" required></p>
-<p><label for="piso">Piso</label> <input type="text" id="piso" name="piso"></p>
-<p><label for="puerta">Puerta</label> <input type="text" id="puerta" name="puerta"></p>
-<p><label for="cp">Código postal</label> <input type="text" id="cp" name="cp" required></p>
-<p><label for="localidad">Localidad</label> <input type="text" id="localidad" name="localidad" required></p>
-<p>
-<label for="provincia">Provincia</label>
-<select id="provincia" name="provincia" required>
-<?= opciones(PROVINCIAS, 'madrid') ?>
-</select>
-</p>
-<p>
-<label for="pais-envio">País</label>
-<?= selectPais('pais-envio', 'pais-envio', idPaisPorDefecto(), null, true) ?>
-</p>
-</fieldset>
-<p>
-<label for="telefono">&#9742; Teléfono</label><br>
-<input type="tel" id="telefono" name="telefono">
-</p>
-<p>
-<label for="color-portada">Color de la portada *</label><br>
-<input type="color" id="color-portada" name="color-portada" value="#000000">
-</p>
-<p>
-<label for="num-copias">Número de copias *</label><br>
-<input type="number" id="num-copias" name="num-copias" min="1" max="99" value="1" required>
-</p>
-<p>
-<label for="resolucion">Resolución de impresión *</label><br>
-<input type="range" id="resolucion" name="resolucion" min="150" max="900" step="150" value="150"
-       list="valores-resolucion" required
-       oninput="document.getElementById('salida-resolucion').value = this.value + ' dpi'">
-<datalist id="valores-resolucion">
-<option value="150"><option value="300"><option value="450"><option value="600"><option value="750"><option value="900">
-</datalist>
-<output id="salida-resolucion" for="resolucion">150 dpi</output>
-</p>
-<p>
-<label for="anuncio">Anuncio *</label><br>
-<?php if ($misAnuncios): ?>
-<select id="anuncio" name="anuncio" required>
-<?= opciones($misAnuncios, (string) $idAnuncio) ?>
-</select>
-<small class="ayuda">Tienes <?= count($misAnuncios) ?> anuncio<?= count($misAnuncios) === 1 ? '' : 's' ?>.</small>
-<?php else: ?>
-<select id="anuncio" name="anuncio" required disabled><option value="">(No tienes ningún anuncio)</option></select>
-<small class="ayuda">Primero tienes que <a href="crear-anuncio.php">crear un anuncio</a>.</small>
-<?php endif; ?>
-</p>
-<p>
-<label for="fecha-recepcion">Fecha de recepción</label><br>
-<input type="date" id="fecha-recepcion" name="fecha-recepcion">
-</p>
-<fieldset>
-<legend>¿Impresión a color?</legend>
-<?= radios('impresion-color', MODOS_IMPRESION) ?>
-</fieldset>
-<fieldset>
-<legend>¿Impresión del precio?</legend>
-<?= radios('impresion-precio', SI_NO) ?>
-</fieldset>
-<p><button type="submit"><i class="fa-solid fa-print" aria-hidden="true"></i>Solicitar</button></p>
+<form class="conBorde" action="respuesta-solicitar-folleto.php" method="post" <?= novalidate() ?>>
+    <?= campoCSRF() ?>
+    <h2>Formulario de solicitud</h2>
+    <?php if ($errores): ?>
+        <?php mostrarErrores(array_values($errores), 'Corrige los siguientes errores'); ?>
+    <?php endif; ?>
+    <p<?= claseError($errores, 'anuncio') ?>>
+        <label for="anuncio">Anuncio *</label><br>
+        <?php if ($misAnuncios): ?>
+            <select id="anuncio" name="anuncio">
+                <?= opciones($misAnuncios, $idAnuncio, '(Elige un anuncio)') ?>
+            </select>
+            <small class="ayuda">El folleto tendrá una página por cada <?= fotosPorPagina() ?> fotos del anuncio.</small>
+        <?php else: ?>
+            <select id="anuncio" name="anuncio" disabled><option value="">(No tienes ningún anuncio)</option></select>
+            <small class="ayuda">Primero tienes que <a href="crear-anuncio.php">crear un anuncio</a>.</small>
+        <?php endif; ?>
+        <?= mensajeError($errores, 'anuncio') ?>
+    </p>
+    <p<?= claseError($errores, 'texto-adicional') ?>>
+        <label for="texto-adicional">Texto adicional</label><br>
+        <textarea id="texto-adicional" name="texto-adicional" rows="4" cols="50" <?= limite(4000) ?>><?= e($v('texto-adicional')) ?></textarea>
+        <?= mensajeError($errores, 'texto-adicional') ?>
+    </p>
+    <p<?= claseError($errores, 'nombre') ?>>
+        <label for="nombre">Nombre *</label><br>
+        <input type="text" id="nombre" name="nombre" <?= limite(200) ?> value="<?= e($v('nombre')) ?>">
+        <?= mensajeError($errores, 'nombre') ?>
+    </p>
+    <p<?= claseError($errores, 'email') ?>>
+        <label for="email">&#9993; Correo electrónico *</label><br>
+        <input type="text" id="email" name="email" inputmode="email" <?= limite(254) ?> value="<?= e($v('email')) ?>">
+        <?= mensajeError($errores, 'email') ?>
+    </p>
+    <fieldset>
+        <legend>Dirección de envío *</legend>
+        <?php foreach (['calle' => 'Calle *', 'numero' => 'Número *', 'piso' => 'Piso', 'puerta' => 'Puerta',
+                        'cp' => 'Código postal *', 'localidad' => 'Localidad *'] as $campo => $etiqueta): ?>
+            <p<?= claseError($errores, $campo) ?>><label for="<?= $campo ?>"><?= $etiqueta ?></label>
+                <input type="text" id="<?= $campo ?>" name="<?= $campo ?>" value="<?= e($v($campo)) ?>">
+                <?= mensajeError($errores, $campo) ?></p>
+        <?php endforeach; ?>
+        <p<?= claseError($errores, 'provincia') ?>>
+            <label for="provincia">Provincia *</label>
+            <select id="provincia" name="provincia">
+                <?= opciones(PROVINCIAS, $v('provincia', 'madrid'), '(Elige una provincia)') ?>
+            </select>
+            <?= mensajeError($errores, 'provincia') ?>
+        </p>
+        <p<?= claseError($errores, 'pais-envio') ?>>
+            <label for="pais-envio">País *</label>
+            <?= selectPais('pais-envio', 'pais-envio', $v('pais-envio', idPaisPorDefecto()), '(Elige un país)') ?>
+            <?= mensajeError($errores, 'pais-envio') ?>
+        </p>
+    </fieldset>
+    <p<?= claseError($errores, 'telefono') ?>>
+        <label for="telefono">&#9742; Teléfono</label><br>
+        <input type="text" id="telefono" name="telefono" inputmode="tel" value="<?= e($v('telefono')) ?>">
+        <small class="ayuda">Entre 9 y 15 cifras; puede empezar por + y llevar espacios. Ejemplo: 600 123 456</small>
+        <?= mensajeError($errores, 'telefono') ?>
+    </p>
+    <p<?= claseError($errores, 'color-portada') ?>>
+        <label for="color-portada">Color de la portada *</label><br>
+        <input type="color" id="color-portada" name="color-portada" value="<?= e($v('color-portada', '#000000')) ?>">
+        <?= mensajeError($errores, 'color-portada') ?>
+    </p>
+    <p<?= claseError($errores, 'num-copias') ?>>
+        <label for="num-copias">Número de copias *</label><br>
+        <input type="text" id="num-copias" name="num-copias" inputmode="numeric" value="<?= e($v('num-copias', '1')) ?>">
+        <small class="ayuda">Entre 1 y 99.</small>
+        <?= mensajeError($errores, 'num-copias') ?>
+    </p>
+    <p<?= claseError($errores, 'resolucion') ?>>
+        <label for="resolucion">Resolución de impresión *</label><br>
+        <input type="range" id="resolucion" name="resolucion" min="150" max="900" step="150"
+            value="<?= e($v('resolucion', '150')) ?>" list="valores-resolucion"
+            oninput="document.getElementById('salida-resolucion').value = this.value + ' dpi'">
+        <datalist id="valores-resolucion">
+            <option value="150"><option value="300"><option value="450"><option value="600"><option value="750"><option value="900">
+        </datalist>
+        <output id="salida-resolucion" for="resolucion"><?= e($v('resolucion', '150')) ?> dpi</output>
+        <?= mensajeError($errores, 'resolucion') ?>
+    </p>
+    <p<?= claseError($errores, 'fecha-recepcion') ?>>
+        <label for="fecha-recepcion">Fecha de recepción</label><br>
+        <input type="date" id="fecha-recepcion" name="fecha-recepcion" value="<?= e($v('fecha-recepcion')) ?>">
+        <?= mensajeError($errores, 'fecha-recepcion') ?>
+    </p>
+    <fieldset<?= claseError($errores, 'impresion-color') ?>>
+        <legend>¿Impresión a color? *</legend>
+        <?= radios('impresion-color', MODOS_IMPRESION, $v('impresion-color')) ?>
+        <?= mensajeError($errores, 'impresion-color') ?>
+    </fieldset>
+    <fieldset<?= claseError($errores, 'impresion-precio') ?>>
+        <legend>¿Impresión del precio? *</legend>
+        <?= radios('impresion-precio', SI_NO, $v('impresion-precio')) ?>
+        <?= mensajeError($errores, 'impresion-precio') ?>
+    </fieldset>
+    <p><button type="submit"><i class="fa-solid fa-print" aria-hidden="true"></i>Solicitar</button></p>
 </form>
 
 <section class="conBorde" aria-labelledby="titulo-costes-php">
 <h2 id="titulo-costes-php">Posibles costes de un folleto (PHP)</h2>
-<p>Tabla calculada en el servidor con PHP aplicando las tarifas (se supone una media de 3 fotos por página).</p>
+<p>Tabla calculada en el servidor con PHP aplicando las tarifas (se supone una media de <?= fotosPorPagina() ?> fotos por página, como en el cálculo real del folleto).</p>
 <div class="tabla-desplazable">
 <?php tablaCostes(); ?>
 </div>

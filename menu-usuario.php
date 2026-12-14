@@ -16,7 +16,7 @@ $usuario = usuarioActual();
 $opciones = [
     'mis-datos.php'         => ['fa-user-pen', 'Mis datos'],
     'perfil-usuario.php?id=' . idUsuarioActual() => ['fa-id-card', 'Mi perfil público'],
-    'error-404.php?baja'    => ['fa-user-minus', 'Darme de baja'],
+    'baja.php'              => ['fa-user-minus', 'Darme de baja'],
     'mis-anuncios.php'      => ['fa-rectangle-list', 'Ver mis anuncios'],
     'crear-anuncio.php'     => ['fa-circle-plus', 'Crear anuncio nuevo'],
     'anadir-foto.php'       => ['fa-camera', 'Añadir foto a anuncio'],

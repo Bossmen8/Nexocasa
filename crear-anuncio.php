@@ -1,57 +1,32 @@
 <?php
 /*
- * "Crear anuncio" (parte privada): formulario con los datos necesarios para crear un anuncio.
- * La página de respuesta se hará en una práctica posterior (de momento el formulario va a error-404.php).
- * Práctica 9: el tipo de anuncio, el tipo de vivienda y el país salen de la base de datos
- * (mismos campos que el formulario de búsqueda, en includes/listas.php).
+ * "Crear anuncio" (parte privada). PRÁCTICA 10: el formulario es el mismo que el de modificar
+ * (includes/formulario-anuncio.php) y se envía a respuesta-crear-anuncio.php, que hace el INSERT.
+ * Si hay errores, se vuelve aquí con los errores y lo escrito (flashdata).
  */
 require_once 'includes/funciones.php';
-requerirAcceso();   // práctica 8: página protegida, sin sesión redirige a index.php
+requerirAcceso();
+require_once 'includes/validacion-anuncio.php';
+
+$flash = leerFlash('anuncio', []);
+$errores = erroresDeFlash($flash['errores'] ?? []);
+$v = valoresEscritosAnuncio(is_array($flash['datos'] ?? null) ? $flash['datos'] : []);
+if (!$errores) {
+    $v['pais'] = idPaisPorDefecto();
+}
+
 $titulo = 'Crear anuncio';
 $zona = 'privada';
 require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
 ?>
 <main id="contenido">
-<h1>Crear un anuncio nuevo</h1>
-<p>Los campos marcados con un asterisco (*) son obligatorios.</p>
-<form class="conBorde" action="error-404.php" method="post">
-<?= campoTipoAnuncio('', true) ?>
-<?= campoTipoVivienda('', true) ?>
-<p>
-<label for="titulo-anuncio">Título *</label><br>
-<input type="text" id="titulo-anuncio" name="titulo" maxlength="100" required>
-</p>
-<p>
-<label for="precio">Precio (€) *</label><br>
-<input type="number" id="precio" name="precio" min="0" step="0.01" required>
-</p>
-<p>
-<label for="texto">Texto del anuncio *</label><br>
-<textarea id="texto" name="texto" rows="6" cols="50" maxlength="4000" required></textarea>
-</p>
-<p>
-<label for="ciudad">Ciudad *</label><br>
-<input type="text" id="ciudad" name="ciudad" required>
-</p>
-<p>
-<label for="pais">País *</label><br>
-<?= selectPais('pais', 'pais', idPaisPorDefecto(), null, true) ?>
-</p>
-<fieldset>
-<legend>Características</legend>
-<p><label for="superficie">Superficie (m²)</label>
-<input type="number" id="superficie" name="superficie" min="1" step="1"></p>
-<p><label for="habitaciones">Número de habitaciones</label>
-<input type="number" id="habitaciones" name="habitaciones" min="0" step="1"></p>
-<p><label for="banos">Número de baños</label>
-<input type="number" id="banos" name="banos" min="0" step="1"></p>
-<p><label for="planta">Planta</label>
-<input type="number" id="planta" name="planta" step="1"></p>
-<p><label for="anio">Año de construcción</label>
-<input type="number" id="anio" name="anio" min="1800" max="2100" step="1"></p>
-</fieldset>
-<p><button type="submit"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i>Crear anuncio</button></p>
-</form>
+    <h1>Crear un anuncio nuevo</h1>
+    <p>Los campos marcados con un asterisco (*) son obligatorios. Cuando lo hayas creado podrás añadirle fotos.</p>
+    <?php
+    $modo = 'crear';
+    $accion = 'respuesta-crear-anuncio.php';
+    require 'includes/formulario-anuncio.php';
+    ?>
 </main>
 <?php require_once 'includes/pie.php'; ?>

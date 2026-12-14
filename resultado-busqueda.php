@@ -1,19 +1,5 @@
 <?php
-/*
- * Resultado de una búsqueda. Los datos llegan por GET. PRÁCTICA 9: se buscan en la tabla Anuncios.
- *
- * Se puede llegar de dos formas:
- *   1. Desde la búsqueda rápida (index.php): un solo campo "q" con un texto como
- *      "Local de alquiler en Alicante" → interpretarBusquedaRapida() saca el tipo de vivienda,
- *      el tipo de anuncio y la ciudad.
- *   2. Desde el formulario de búsqueda (busqueda.php): tipo de anuncio, tipo de vivienda, ciudad,
- *      país, precio y fecha de publicación.
- *
- * Todos los datos recibidos se VALIDAN antes de usarlos (un identificador que no existe, un precio
- * que no es un número o una fecha incorrecta no pueden hacer fallar PHP ni MySQL): si un criterio no
- * es válido, se avisa al usuario y se ignora. La consulta usa una sentencia preparada.
- * La búsqueda no distingue mayúsculas, minúsculas ni tildes (cotejamiento utf8mb4_unicode_ci).
- */
+
 require_once 'includes/funciones.php';
 require_once 'includes/listas.php';
 require_once 'includes/anuncios.php';
@@ -49,14 +35,14 @@ if ($esRapida) {
     }
 } else {
     // ---------- 2. Formulario de búsqueda ----------
-    $tipoAnuncio  = leer($_GET, 'tipo-anuncio');
+    $tipoAnuncio = leer($_GET, 'tipo-anuncio');
     $tipoVivienda = leer($_GET, 'tipo-vivienda');
-    $ciudad       = mb_substr(leer($_GET, 'ciudad'), 0, 100);
-    $pais         = leer($_GET, 'pais');
-    $precioDesde  = leer($_GET, 'precio-desde');
-    $precioHasta  = leer($_GET, 'precio-hasta');
-    $fechaDesde   = leer($_GET, 'fecha-desde');
-    $fechaHasta   = leer($_GET, 'fecha-hasta');
+    $ciudad = mb_substr(leer($_GET, 'ciudad'), 0, 100);
+    $pais = leer($_GET, 'pais');
+    $precioDesde = leer($_GET, 'precio-desde');
+    $precioHasta = leer($_GET, 'precio-hasta');
+    $fechaDesde = leer($_GET, 'fecha-desde');
+    $fechaHasta = leer($_GET, 'fecha-hasta');
 
     if ($tipoAnuncio !== '') {
         $id = idDeLista($tipoAnuncio, tiposAnuncio());
@@ -116,17 +102,21 @@ if ($esRapida) {
 }
 
 // Texto de los criterios que se han aplicado
-if (isset($filtros['tipoVivienda'])) $criterios['Tipo de vivienda'] = tiposVivienda()[$filtros['tipoVivienda']];
-if (isset($filtros['tipoAnuncio']))  $criterios['Tipo de anuncio']  = tiposAnuncio()[$filtros['tipoAnuncio']];
-if (isset($filtros['ciudad']))       $criterios['Ciudad']           = $filtros['ciudad'];
-if (isset($filtros['pais']))         $criterios['País']             = paises()[$filtros['pais']];
+if (isset($filtros['tipoVivienda']))
+    $criterios['Tipo de vivienda'] = tiposVivienda()[$filtros['tipoVivienda']];
+if (isset($filtros['tipoAnuncio']))
+    $criterios['Tipo de anuncio'] = tiposAnuncio()[$filtros['tipoAnuncio']];
+if (isset($filtros['ciudad']))
+    $criterios['Ciudad'] = $filtros['ciudad'];
+if (isset($filtros['pais']))
+    $criterios['País'] = paises()[$filtros['pais']];
 if (isset($filtros['precioDesde']) || isset($filtros['precioHasta'])) {
     $criterios['Precio'] = trim((isset($filtros['precioDesde']) ? 'desde ' . formatearPrecio($filtros['precioDesde']) . ' ' : '')
-                              . (isset($filtros['precioHasta']) ? 'hasta ' . formatearPrecio($filtros['precioHasta']) : ''));
+        . (isset($filtros['precioHasta']) ? 'hasta ' . formatearPrecio($filtros['precioHasta']) : ''));
 }
 if (isset($filtros['fechaDesde']) || isset($filtros['fechaHasta'])) {
     $criterios['Fecha de publicación'] = trim((isset($filtros['fechaDesde']) ? 'desde el ' . formatearFecha($filtros['fechaDesde']) . ' ' : '')
-                                            . (isset($filtros['fechaHasta']) ? 'hasta el ' . formatearFecha($filtros['fechaHasta']) : ''));
+        . (isset($filtros['fechaHasta']) ? 'hasta el ' . formatearFecha($filtros['fechaHasta']) : ''));
 }
 
 $resultados = buscarAnuncios($filtros);
@@ -136,30 +126,33 @@ require_once 'includes/cabecera.php';
 require_once 'includes/inicio.php';
 ?>
 <main id="contenido">
-<h1>Resultado de la búsqueda</h1>
-<section class="conBorde">
-<h2>Criterios de búsqueda</h2>
-<?php mostrarErrores($avisos, 'Algunos criterios no son correctos y se han ignorado'); ?>
-<?php if ($criterios): ?>
-<dl>
-<?php foreach ($criterios as $nombre => $valor): ?>
-<dt><?= e($nombre) ?></dt>
-<dd><?= e($valor) ?></dd>
-<?php endforeach; ?>
-</dl>
-<?php if ($esRapida): ?>
-<p>Se ha interpretado como: <?= e(implode(' · ', array_map(fn($k, $v) => "$k: $v", array_keys(array_slice($criterios, 1)), array_slice($criterios, 1))) ?: 'ningún criterio reconocido') ?>.</p>
-<?php endif; ?>
-<?php else: ?>
-<p>No has indicado ningún criterio: se muestran todos los anuncios.</p>
-<?php endif; ?>
-<p><a href="busqueda.php"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Hacer otra búsqueda</a></p>
-</section>
-<h2>Anuncios encontrados (<?= count($resultados) ?>)</h2>
-<?php if (!$resultados): ?>
-<p>No hay ningún anuncio que cumpla los criterios de búsqueda.</p>
-<?php else: ?>
-<?php listaAnuncios($resultados, 'detalle-anuncio.php', 'h3'); ?>
-<?php endif; ?>
+    <h1>Resultado de la búsqueda</h1>
+    <section class="conBorde">
+        <h2>Criterios de búsqueda</h2>
+                <?php mostrarErrores($avisos, 'Algunos criterios no son correctos y se han ignorado'); ?>
+                <?php if ($criterios): ?>
+            <dl>
+                                <?php foreach ($criterios as $nombre => $valor): ?>
+                    <dt><?= e($nombre) ?></dt>
+                    <dd><?= e($valor) ?></dd>
+                                <?php endforeach; ?>
+            </dl>
+                        <?php if ($esRapida): ?>
+                <p>Se ha interpretado como:
+                    <?= e(implode(' · ', array_map(fn($k, $v) => "$k: $v", array_keys(array_slice($criterios, 1)), array_slice($criterios, 1))) ?: 'ningún criterio reconocido') ?>.
+                </p>
+                        <?php endif; ?>
+                <?php else: ?>
+            <p>No has indicado ningún criterio: se muestran todos los anuncios.</p>
+                <?php endif; ?>
+        <p><a href="busqueda.php"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Hacer otra búsqueda</a>
+        </p>
+    </section>
+    <h2>Anuncios encontrados (<?= count($resultados) ?>)</h2>
+        <?php if (!$resultados): ?>
+        <p>No hay ningún anuncio que cumpla los criterios de búsqueda.</p>
+        <?php else: ?>
+                <?php listaAnuncios($resultados, 'detalle-anuncio.php', 'h3'); ?>
+        <?php endif; ?>
 </main>
 <?php require_once 'includes/pie.php'; ?>
