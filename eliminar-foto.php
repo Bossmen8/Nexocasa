@@ -31,6 +31,7 @@ require_once 'includes/inicio.php';
         </figure>
         <div class="resumen-errores" role="note">
             <h2><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Esta operación no se puede deshacer</h2>
+            <p>Se borrará la foto del anuncio y su fichero del servidor.</p>
             <?php if (esFotoPrincipal($foto)): ?>
                 <p>Es la <strong>foto principal</strong> del anuncio: se usará como principal otra de sus fotos (si tiene).</p>
             <?php endif; ?>

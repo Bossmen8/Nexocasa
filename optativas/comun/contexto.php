@@ -1,23 +1,6 @@
 <?php
 /*
  * PRÁCTICAS OPTATIVAS - Arranque común de todas las páginas de la carpeta optativas/.
- *
- * Las páginas de las optativas están en una carpeta aparte (optativas/imagenes/ y optativas/dom/) pero
- * reutilizan TODO el código del sitio (includes/: sesión, base de datos, cabecera, menú, pie...) sin
- * modificar ningún fichero existente. El problema es que ese código usa rutas RELATIVAS a la raíz del
- * sitio ("css/estilos.css", "index.php", la ruta de las cookies...). Para que funcione igual desde una
- * subcarpeta, este fichero hace tres cosas ANTES de cargar includes/funciones.php:
- *
- *   1. $_SERVER['PHP_SELF'] se corrige como si la página estuviera en la raíz del sitio. Así
- *      redirigir() redirige a la raíz y las cookies (sesión, "Recordarme") usan la misma ruta que el
- *      resto de páginas: la sesión es la misma en todo el sitio.
- *   2. Se activa un buffer de salida (ob_start) que, al terminar la página, añade en el <head> un
- *      elemento <base href="/ruta-del-sitio/">: todos los enlaces relativos del HTML (css/, img/,
- *      index.php...) se resuelven desde la raíz del sitio. También añade la hoja de estilos propia de
- *      las optativas y, si la página lo pide, enlaces extra para el <head> (por ejemplo los canales RSS).
- *   3. Con <base>, los enlaces a fragmentos (href="#contenido") apuntarían a la raíz: se reescriben
- *      para que apunten a la página actual.
- *
  * Los enlaces a las propias páginas de las optativas se escriben con la función opt(): opt('imagenes/x.php').
  */
 

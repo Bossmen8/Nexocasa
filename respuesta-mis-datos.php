@@ -7,6 +7,13 @@
  * "Recordarme" de ese usuario en TODOS los equipos y se borra la cookie. Así, en los equipos donde se le
  * recordaba, tendrá que volver a identificarse con los datos nuevos (es la opción que recomienda el
  * enunciado). La sesión actual sigue abierta.
+ *
+ * PRÁCTICA 11 - Foto de perfil:
+ *   · Si se sube una foto nueva, se guarda en img/usuarios/ con un nombre único, se hace el UPDATE y,
+ *     solo si el UPDATE ha ido bien, se borra del servidor el fichero de la foto anterior.
+ *   · Si se marca "Eliminar mi foto", Usuarios.Foto pasa a NULL y se borra el fichero: en la web se verá
+ *     el icono de usuario (img/usuario-sin-foto.svg).
+ *   · Si el UPDATE falla, se borra la foto nueva para no dejar basura en el servidor.
  */
 require_once 'includes/funciones.php';
 requerirAcceso();
@@ -16,7 +23,7 @@ comprobarCSRF('mis-datos.php');
 
 $idUsuario = idUsuarioActual();
 $antes = consultarFila(
-    'SELECT NomUsuario, Email, Sexo, FNacimiento, Ciudad, Pais FROM Usuarios WHERE IdUsuario = ?',
+    'SELECT NomUsuario, Email, Sexo, FNacimiento, Ciudad, Pais, Foto FROM Usuarios WHERE IdUsuario = ?',
     'i',
     [$idUsuario]
 );
@@ -30,8 +37,24 @@ if ($errores) {
     foreach (CAMPOS_REGISTRO as $campo) {
         $escritos[$campo] = leer($_POST, $campo);
     }
+    $escritos['eliminar-foto'] = leer($_POST, 'eliminar-foto');
     guardarFlash('mis-datos', ['errores' => $errores, 'datos' => $escritos]);
     redirigir('mis-datos.php');
+}
+
+// ---------- Práctica 11: foto de perfil ----------
+$fotoAntes = $antes['Foto'];
+$fotoDespues = $fotoAntes;
+if ($d['foto'] !== null) {
+    $fotoDespues = guardarFotoSubida($d['foto'], 'RutaFotosUsuarios', 'usuario');
+    if ($fotoDespues === null) {
+        $escritos = array_combine(CAMPOS_REGISTRO, array_map(fn($c) => leer($_POST, $c), CAMPOS_REGISTRO));
+        guardarFlash('mis-datos', ['errores' => ['foto' => 'No se ha podido guardar la foto en el servidor. Vuelve a intentarlo.'],
+                                   'datos' => $escritos]);
+        redirigir('mis-datos.php');
+    }
+} elseif ($d['eliminarFoto']) {
+    $fotoDespues = null;
 }
 
 // ---------- Qué ha cambiado ----------
@@ -47,12 +70,15 @@ $cambios = array_filter($nuevo, fn($par) => $par[0] !== $par[1]);
 if ($d['clave'] !== null) {
     $cambios['Contraseña'] = ['••••••', 'nueva'];
 }
+if ($fotoDespues !== $fotoAntes) {
+    $cambios['Foto de perfil'] = [$fotoAntes, $fotoDespues];
+}
 
 // ---------- UPDATE ----------
 if ($cambios) {
-    $sql = 'UPDATE Usuarios SET NomUsuario = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?';
-    $tipos = 'ssissi';
-    $valores = [$d['usuario'], $d['email'], $d['sexo'], $d['fnacimiento'], $d['ciudad'], $d['pais']];
+    $sql = 'UPDATE Usuarios SET NomUsuario = ?, Email = ?, Sexo = ?, FNacimiento = ?, Ciudad = ?, Pais = ?, Foto = ?';
+    $tipos = 'ssissis';
+    $valores = [$d['usuario'], $d['email'], $d['sexo'], $d['fnacimiento'], $d['ciudad'], $d['pais'], $fotoDespues];
     if ($d['clave'] !== null) {
         $sql .= ', Clave = ?';
         $tipos .= 's';
@@ -64,6 +90,9 @@ if ($cambios) {
     try {
         ejecutar($sql, $tipos, $valores);
     } catch (mysqli_sql_exception $e) {
+        if ($fotoDespues !== $fotoAntes) {
+            borrarFichero($fotoDespues, 'RutaFotosUsuarios');   // práctica 11: no se deja la foto nueva huérfana
+        }
         if ($e->getCode() !== 1062) {
             throw $e;
         }
@@ -79,6 +108,11 @@ if ($cambios) {
         $_SESSION['recordado'] = false;
     }
     $_SESSION['usuario'] = $d['usuario'];
+
+    // Práctica 11: la foto anterior ya no la usa nadie: se borra el fichero del servidor
+    if (isset($cambios['Foto de perfil'])) {
+        $fotoAnteriorBorrada = borrarFotoUsuarioSiNoSeUsa($fotoAntes);
+    }
 }
 
 $titulo = 'Datos modificados';
@@ -102,6 +136,16 @@ require_once 'includes/inicio.php';
             </thead>
             <tbody>
                 <?php foreach ($cambios as $campo => [$viejo, $actual]): ?>
+                    <?php if ($campo === 'Foto de perfil'): ?>
+                        <?php [$rutaNueva, $altNueva] = fotoPerfil($actual, $d['usuario']); ?>
+                        <tr>
+                            <th scope="row">Foto de perfil</th>
+                            <td><?= $viejo === null ? 'Sin foto' : (!empty($fotoAnteriorBorrada) ? 'Foto anterior (se ha borrado del servidor)' : 'Foto anterior') ?></td>
+                            <td><img src="<?= e($rutaNueva) ?>" alt="<?= e($altNueva) ?>" width="96" height="96"><br>
+                                <?= $actual === null ? 'Sin foto: se muestra el icono de usuario' : 'Foto nueva' ?></td>
+                        </tr>
+                        <?php continue; ?>
+                    <?php endif; ?>
                     <tr>
                         <th scope="row"><?= e($campo) ?></th>
                         <td><?= $campo === 'Contraseña' ? '(oculta)' : e($viejo === '' ? '(no indicado)' : $viejo) ?></td>

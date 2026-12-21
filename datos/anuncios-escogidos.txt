@@ -1,0 +1,48 @@
+#  ANUNCIOS ESCOGIDOS POR NUESTROS EXPERTOS
+#  =========================================
+#  Este fichero se edita A MANO. Cada vez que se carga la página principal se elige uno de estos
+#  anuncios al azar (solo entre los que todavía existen en la base de datos).
+#
+#  Formato (propio de Nexocasa):
+#    · Cada anuncio escogido empieza con una línea  @ <IdAnuncio>  (el número del anuncio en la tabla Anuncios).
+#    · Debajo van, en cualquier orden, las líneas  Experto: <nombre>  y  Comentario: <texto>.
+#      El nombre tiene como máximo 100 caracteres y el comentario 500.
+#    · Si el comentario es largo, puede seguir en las líneas siguientes empezando por  +
+#    · Las líneas que empiezan por # son comentarios y las líneas en blanco se ignoran.
+#    · Un bloque incompleto o mal escrito se ignora (se anota en el log de errores de Apache).
+#
+#  Ejemplo:
+#    @ 12
+#    Experto: Nombre Apellido
+#    Comentario: Primera parte del comentario
+#    + y continuación en otra línea.
+
+@ 5
+Experto: Juan López
+Comentario: No se puede encontrar nada mejor por ese precio en el centro de Alicante.
+
+@ 9
+Experto: Pedro Pérez
+Comentario: Nos lo quitan de las manos, parece que los regalamos.
+
+@ 1
+Experto: Marta Sanchis
+Comentario: Diseño cuidado, jardín propio y a pocos minutos del centro de Madrid:
++ una oportunidad para familias que buscan tranquilidad sin renunciar a la ciudad.
+
+@ 6
+Experto: Lucía Ferrer
+Comentario: La Rambla es la calle con más paso de Alicante; con salida de humos ya hecha, es ideal para hostelería.
+
+@ 2
+Experto: Jordi Puig
+Comentario: Una terraza de 30 m² en el Eixample por este alquiler es muy difícil de encontrar.
+
+@ 4
+Experto: Carmen Ruiz
+Comentario: Piscina, olivos y un porche enorme a solo 20 minutos de Sevilla.
+
+# Este anuncio no existe en la base de datos: la web lo descarta sin dar error.
+@ 999
+Experto: Anuncio de prueba
+Comentario: Sirve para comprobar que un IdAnuncio inexistente no provoca ningún error.

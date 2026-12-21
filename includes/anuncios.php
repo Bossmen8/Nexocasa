@@ -14,14 +14,30 @@ const SQL_ANUNCIOS = '
       JOIN Paises         p  ON p.IdPais       = a.Pais
       JOIN Usuarios       u  ON u.IdUsuario    = a.Usuario';
 
-/** Ruta pública de una foto de anuncio guardada en la base de datos (solo el nombre del fichero). */
+/**
+ * Ruta pública de una foto guardada en la base de datos (solo el nombre del fichero).
+ * Práctica 11: si no hay foto, o el fichero ya no existe en el servidor, se devuelve la imagen por
+ * defecto: img/sin-foto.svg para los anuncios y el icono de usuario para los usuarios.
+ */
 function rutaFoto(?string $fichero, string $opcionRuta = 'RutaFotos'): string
 {
+    $porDefecto = $opcionRuta === 'RutaFotosUsuarios'
+        ? opcionSitio('FotoUsuarioPorDefecto', 'img/usuario-sin-foto.svg')
+        : opcionSitio('FotoPorDefecto', 'img/sin-foto.svg');
     // Por seguridad solo se aceptan nombres de fichero sencillos (sin "../" ni rutas absolutas)
-    if ($fichero === null || $fichero === '' || !preg_match('/^[\w.-]+$/u', $fichero)) {
-        return opcionSitio('FotoPorDefecto', 'img/sin-foto.svg');
+    if ($fichero === null || $fichero === '' || !preg_match('/^[\w.-]+$/u', $fichero) || str_contains($fichero, '..')) {
+        return $porDefecto;
     }
-    return opcionSitio($opcionRuta, 'img/') . $fichero;
+    $ruta = opcionSitio($opcionRuta, 'img/') . $fichero;
+    return is_file(dirname(__DIR__) . '/' . $ruta) ? $ruta : $porDefecto;
+}
+
+/** Práctica 11: [ruta, texto alternativo] de la foto de perfil de un usuario (o del icono de usuario). */
+function fotoPerfil(?string $fichero, string $nombreUsuario): array
+{
+    $ruta = rutaFoto($fichero, 'RutaFotosUsuarios');
+    $tieneFoto = $ruta !== opcionSitio('FotoUsuarioPorDefecto', 'img/usuario-sin-foto.svg');
+    return [$ruta, $tieneFoto ? "Foto de perfil de $nombreUsuario" : "$nombreUsuario no tiene foto de perfil"];
 }
 
 /** Convierte una fila de SQL_ANUNCIOS en el array que usan las funciones de presentación. */

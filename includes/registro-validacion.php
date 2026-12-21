@@ -1,14 +1,5 @@
 <?php
-/*
- * Validación del formulario de datos de usuario. PRÁCTICA 10: es el código de filtrado COMPARTIDO por
- * respuesta-registro.php (registro como nuevo usuario) y respuesta-mis-datos.php (modificar mis datos).
- * Las comprobaciones de cada campo están en includes/filtrado.php.
- *
- * Diferencias entre los dos formularios:
- *   · Registro: la contraseña y repetir contraseña son obligatorias.
- *   · Mis datos: "Nueva contraseña" y "Repetir nueva contraseña" solo se rellenan si se quiere cambiar
- *     la contraseña, y hay que escribir la contraseña ACTUAL para confirmar los cambios.
- */
+
 require_once __DIR__ . '/filtrado.php';
 
 // Campos que se devuelven al formulario para rellenarlo de nuevo si hay errores.
@@ -31,7 +22,8 @@ function existeNombreUsuario(string $nombre, ?int $excepto = null): bool
 /**
  * Valida los datos recibidos. Devuelve [errores, datos]:
  *   errores  campo => mensaje (vacío si todo es correcto)
- *   datos    valores ya normalizados para guardar en la tabla Usuarios
+ *   datos    valores ya normalizados para guardar en la tabla Usuarios. Práctica 11: 'foto' es la foto
+ *            subida ya validada (o null) y 'eliminarFoto' indica si se ha marcado "Eliminar mi foto".
  *   $modo        'registro' o 'datos'
  *   $idUsuario   en 'datos', el usuario que se modifica (para la comprobación de nombre repetido)
  */
@@ -83,6 +75,15 @@ function validarDatosUsuario(array $post, string $modo, ?int $idUsuario = null):
     $errores['ciudad'] = errorTexto($ciudad, 'la ciudad', 255, false);
     $datos['ciudad'] = $ciudad === '' ? null : $ciudad;
     [$datos['pais'], $errores['pais']] = validarDeLista(leer($post, 'pais'), paises(), 'el país', false);
+
+    // Práctica 11: foto de perfil (opcional). Se comprueba el fichero subido (includes/ficheros.php).
+    // En "Mis datos" también se puede marcar "Eliminar mi foto", pero no a la vez que se sube otra.
+    [$datos['foto'], $errores['foto']] = validarFotoSubida('foto');
+    $datos['eliminarFoto'] = !$esRegistro && leer($post, 'eliminar-foto') === '1';
+    if ($datos['eliminarFoto'] && $datos['foto'] !== null) {
+        $errores['foto'] = 'Has elegido una foto nueva y también eliminar la foto: elige solo una de las dos cosas.';
+        $datos['foto'] = null;
+    }
 
     // Mis datos: hay que confirmar con la contraseña actual
     if (!$esRegistro) {

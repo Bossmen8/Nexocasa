@@ -21,7 +21,8 @@ require_once 'includes/inicio.php';
     <div class="resumen-errores" role="note">
         <h2><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>Esta operación no se puede deshacer</h2>
         <p>Si te das de baja se borrarán tu cuenta (<strong><?= e(usuarioActual()) ?></strong>) y todos tus datos:
-            tus anuncios con sus fotos, los mensajes que has enviado y recibido y las solicitudes de folletos.</p>
+            tus anuncios con sus fotos, los mensajes que has enviado y recibido y las solicitudes de folletos.
+            Los ficheros de las fotos de tus anuncios y tu foto de perfil se borrarán también del servidor.</p>
     </div>
 
     <section class="conBorde">

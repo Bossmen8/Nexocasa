@@ -1,0 +1,6 @@
+# Práctica 11: en img/ (y en img/usuarios/) solo hay imágenes. Aunque alguien consiguiese subir un
+# script, el servidor no lo ejecutaría ni lo serviría.
+<FilesMatch "\.(?i:php\d*|phtml|phar|pht|cgi|pl|py|sh|asp|aspx|jsp|htaccess)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

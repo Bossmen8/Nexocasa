@@ -6,6 +6,7 @@
  *   - Desde "Mis anuncios", "Ver anuncio" o tras crear un anuncio (anadir-foto.php?anuncio=N): el anuncio
  *     aparece seleccionado y no se puede cambiar (un <select disabled> no se envía: va en un campo oculto).
  * PRÁCTICA 10: se envía a respuesta-anadir-foto.php, que hace el INSERT. Si hay errores, se vuelve aquí.
+ * PRÁCTICA 11: la foto se sube de verdad al servidor (no hace falta copiarla a mano).
  */
 require_once 'includes/funciones.php';
 requerirAcceso();
@@ -54,10 +55,11 @@ require_once 'includes/inicio.php';
             </p>
             <p<?= claseError($errores, 'foto') ?>>
                 <label for="foto">Foto *</label><br>
-                <input type="file" id="foto" name="foto" accept="image/*" <?= obligatorio() ?>
-                    <?= atributosError($errores, 'foto') ?>>
-                <small class="ayuda">Por ahora la web solo guarda el NOMBRE del fichero: después tienes que copiar el
-                    fichero a mano a la carpeta <code>img/</code> del servidor.</small>
+                <?= campoTamanoMaximo() ?>
+                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp" <?= obligatorio() ?>
+                    aria-describedby="ayuda-foto"<?= atributosError($errores, 'foto') ?>>
+                <small class="ayuda" id="ayuda-foto"><?= e(ayudaFoto()) ?>
+                    <?php if ($errores): ?>Vuelve a elegir el fichero: no se guarda entre intentos.<?php endif; ?></small>
                 <?= mensajeError($errores, 'foto') ?>
             </p>
             <p<?= claseError($errores, 'texto-alternativo') ?>>

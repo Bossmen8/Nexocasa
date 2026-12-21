@@ -28,7 +28,8 @@ require_once 'includes/inicio.php';
 <p><a href="index.php">Volver a la página principal</a></p>
 <?php else: ?>
 <section class="conBorde perfil">
-<p><img src="<?= e(rutaFoto($perfil['Foto'], 'RutaFotosUsuarios')) ?>" alt="Foto de perfil de <?= e($perfil['NomUsuario']) ?>" width="120" height="120"></p>
+<?php [$rutaFotoPerfil, $altFotoPerfil] = fotoPerfil($perfil['Foto'], $perfil['NomUsuario']); // práctica 11 ?>
+<p><img src="<?= e($rutaFotoPerfil) ?>" alt="<?= e($altFotoPerfil) ?>" width="120" height="120"></p>
 <div>
 <h1><?= e($perfil['NomUsuario']) ?></h1>
 <p><i class="fa-regular fa-calendar" aria-hidden="true"></i>Miembro de Nexocasa desde el <time datetime="<?= e(substr($perfil['FRegistro'], 0, 10)) ?>"><?= e(formatearFecha($perfil['FRegistro'])) ?></time></p>

@@ -195,6 +195,12 @@ function requerirPost(string $pagina): void
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         redirigir($pagina);
     }
+    // Práctica 11: si lo enviado supera post_max_size (php.ini), PHP descarta TODO: $_POST y $_FILES
+    // llegan vacíos. Se avisa al usuario en vez de mostrar errores de campos que sí había rellenado.
+    if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        guardarFlash('aviso', 'Lo que has enviado ocupa demasiado (seguramente la foto) y el servidor lo ha rechazado. Elige una foto más pequeña y vuelve a intentarlo.');
+        redirigir($pagina);
+    }
 }
 
 /** Muestra un recuadro con una lista de errores (usa los estilos .resumen-errores de la práctica 6). */

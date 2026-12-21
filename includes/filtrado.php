@@ -1,22 +1,11 @@
 <?php
 /*
- * PRÁCTICA 10 - Funciones de FILTRADO de los datos recibidos en el servidor.
- *
  * Se comparten entre todos los formularios: registro y "Mis datos" (validacion-usuario.php),
  * crear y modificar anuncio (validacion-anuncio.php), añadir foto, solicitar folleto, enviar mensaje...
- *
- * Como pide el enunciado, combinan los tres métodos de validación de PHP:
- *   · EXPRESIONES REGULARES (preg_match): nombre de usuario, contraseña, partes del email, teléfono, color.
- *   · FUNCIONES DE FILTRADO (filter_var): números enteros y reales con FILTER_VALIDATE_INT y
- *     FILTER_VALIDATE_FLOAT y sus opciones min_range / max_range.
- *   · VALIDACIÓN PROGRAMADA: estructura del email (longitudes, puntos, guiones), fechas con checkdate()
- *     y la mayoría de edad, textos redundantes en el texto alternativo...
- *
- * Todas devuelven null si el dato es correcto o el MENSAJE DE ERROR si no lo es, salvo las de números
- * y fechas, que devuelven [valor, error].
  */
 require_once __DIR__ . '/listas.php';      // idDeLista()
 require_once __DIR__ . '/anuncios.php';    // normalizarTexto()
+require_once __DIR__ . '/ficheros.php';    // práctica 11: subida y borrado de fotos
 
 // ---------- Textos ----------
 
@@ -263,27 +252,8 @@ function errorAlternativo(string $alt): ?string
     return null;
 }
 
-/**
- * Nombre del fichero de una foto subida (<input type="file">). En esta práctica el fichero NO se guarda:
- * solo se registra su nombre en la base de datos y el fichero se copia "a mano" a la carpeta img/.
- * Devuelve [nombre o null, error o null].
- */
-function validarNombreFoto(string $campo, bool $obligatorio = true): array
-{
-    $f = $_FILES[$campo] ?? null;
-    if (!is_array($f) || !is_string($f['name'] ?? null) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE
-        || $f['name'] === '') {
-        return [null, $obligatorio ? 'Debes elegir el fichero de la foto.' : null];
-    }
-    $nombre = basename($f['name']);
-    if (!preg_match('/^[\w.-]+\.(jpe?g|png|gif|webp|svg)$/i', $nombre)) {
-        return [null, 'El nombre del fichero solo puede tener letras sin tildes, números, guiones, guiones bajos y puntos, y debe ser una imagen (.jpg, .png, .gif, .webp o .svg).'];
-    }
-    if (strlen($nombre) > 255) {
-        return [null, 'El nombre del fichero es demasiado largo.'];
-    }
-    return [$nombre, null];
-}
+// Práctica 11: la foto subida ya no se valida por su nombre (validarNombreFoto() de la práctica 10):
+// validarFotoSubida() en includes/ficheros.php comprueba el fichero de verdad y guardarFotoSubida() lo guarda.
 
 // ---------- Mostrar los errores en los formularios ----------
 

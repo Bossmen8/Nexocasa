@@ -33,7 +33,8 @@ require_once 'includes/inicio.php';
             <p>Se borrará el anuncio junto con sus <strong><?= count($anuncio['fotos']) ?></strong>
                 foto<?= count($anuncio['fotos']) === 1 ? '' : 's' ?>, los <strong><?= $nMensajes ?></strong>
                 mensaje<?= $nMensajes === 1 ? '' : 's' ?> recibidos y las <strong><?= $nSolicitudes ?></strong>
-                solicitud<?= $nSolicitudes === 1 ? '' : 'es' ?> de folleto.</p>
+                solicitud<?= $nSolicitudes === 1 ? '' : 'es' ?> de folleto. Los ficheros de las fotos se borrarán
+                también del servidor.</p>
         </div>
         <form action="respuesta-eliminar-anuncio.php" method="post" <?= novalidate() ?>>
             <?= campoCSRF() ?>

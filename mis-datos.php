@@ -4,6 +4,7 @@
  * el registro (includes/formulario-usuario.php), rellenado con los datos actuales de la tabla Usuarios.
  * PRÁCTICA 10: el formulario se envía a respuesta-mis-datos.php, que guarda los cambios (UPDATE).
  * Si hay errores, vuelve aquí con los errores y lo que había escrito el usuario (flashdata).
+ * PRÁCTICA 11: muestra la foto de perfil actual y permite cambiarla (subir otra) o eliminarla.
  */
 require_once 'includes/funciones.php';
 requerirAcceso();
@@ -32,7 +33,9 @@ $v = [
     'ciudad'           => (string) $datos['Ciudad'],
     'pais'             => (string) $datos['Pais'],
 ];
-$fotoActual = rutaFoto($datos['Foto'], 'RutaFotosUsuarios');
+// Práctica 11: foto actual (o el icono de usuario si no tiene)
+[$fotoActual, $altFotoActual] = fotoPerfil($datos['Foto'], $datos['NomUsuario']);
+$tieneFoto = $fotoActual !== opcionSitio('FotoUsuarioPorDefecto', 'img/usuario-sin-foto.svg');
 
 // Si se vuelve de respuesta-mis-datos.php con errores, se muestra lo que había escrito el usuario
 $flash = leerFlash('mis-datos', []);
@@ -41,6 +44,7 @@ if ($errores && is_array($flash['datos'] ?? null)) {
     foreach (CAMPOS_REGISTRO as $campo) {
         $v[$campo] = leer($flash['datos'], $campo);
     }
+    $v['eliminar-foto'] = leer($flash['datos'], 'eliminar-foto');
 }
 
 $titulo = 'Mis datos';
